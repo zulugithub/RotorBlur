@@ -18,7 +18,7 @@ Shader "Custom/Bound_Hub_RotationBlurShader_URP"
             "DisableBatching" = "True"
         }
 
-        ZWrite On
+        ZWrite Off
 
         BlendOp Add
         Blend One OneMinusSrcAlpha, Zero One

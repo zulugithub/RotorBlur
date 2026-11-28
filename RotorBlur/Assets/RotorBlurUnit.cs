@@ -9,6 +9,8 @@ public class RotorBlurUnit : MonoBehaviour
     public GameObject sourceRoot;
     [Tooltip("Die Proxy-Hülle (z.B. default-Child von bound_hub oder bound_blade)")]
     public Renderer proxyRenderer;
+    [Tooltip("Transparent proxy draw order; higher values render later.")]
+    public int proxySortingOrder;
     [Tooltip("Das Shader-Material (Custom/Bound_Hub_RotationBlurShader_URP)")]
     public Material blurMaterial;
     [Min(1)] public int bladeCount = 2;
@@ -50,6 +52,7 @@ public class RotorBlurUnit : MonoBehaviour
             return;
         }
 
+        proxyRenderer.sortingOrder = proxySortingOrder;
         SetLayerRecursive(sourceRoot, captureLayer);
 
         sourceRenderers.Clear();

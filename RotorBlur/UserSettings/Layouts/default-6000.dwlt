@@ -328,7 +328,7 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 42.666668
+    y: 0
     width: 2560
     height: 36
   m_SerializedDataModeController:
@@ -609,8 +609,8 @@ MonoBehaviour:
     m_TextWithWhitespace: "Animator\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 411.33334
-    y: 78.66667
+    x: 412.33334
+    y: 24
     width: 324.66666
     height: 738.6667
   m_SerializedDataModeController:
@@ -667,7 +667,7 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 843.3334
+    y: 788.6667
     width: 1808.3334
     height: 502.6667
   m_SerializedDataModeController:
@@ -719,10 +719,9 @@ MonoBehaviour:
     m_LastClickedID:
       m_rawData: 568105584918832402
     m_ExpandedIDs:
-    - m_rawData: 568105589213755322
     - m_rawData: 0
-    - m_rawData: 568105584918832402
-    - m_rawData: 568105584918832404
+    - m_rawData: 568105584918832394
+    - m_rawData: 568105584918832396
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -756,8 +755,8 @@ MonoBehaviour:
       m_rawData: 0
     m_ExpandedIDs:
     - m_rawData: 0
-    - m_rawData: 568105584918832402
-    - m_rawData: 568105584918832404
+    - m_rawData: 568105584918832394
+    - m_rawData: 568105584918832396
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -842,8 +841,8 @@ MonoBehaviour:
     m_TextWithWhitespace: "Inspector\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 1809.3334
-    y: 78.66667
+    x: 1810.3334
+    y: 24
     width: 749.6666
     height: 1267.3334
   m_SerializedDataModeController:
@@ -897,7 +896,7 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 78.66667
+    y: 24
     width: 410.33334
     height: 738.6667
   m_SerializedDataModeController:
@@ -1676,8 +1675,8 @@ MonoBehaviour:
     m_TextWithWhitespace: "Game\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 738
-    y: 78.66667
+    x: 739
+    y: 24
     width: 1069.3334
     height: 738.6667
   m_SerializedDataModeController:

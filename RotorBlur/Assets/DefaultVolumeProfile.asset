@@ -178,16 +178,16 @@ MonoBehaviour:
   active: 1
   mode:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 1
   quality:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 2
   intensity:
     m_OverrideState: 1
     m_Value: 0
   clamp:
     m_OverrideState: 1
-    m_Value: 0.05
+    m_Value: 0.0695
 --- !u!114 &-5084028828366137927
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -209,13 +209,13 @@ MonoBehaviour:
     m_Value: 0.9
   intensity:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 1
   scatter:
     m_OverrideState: 1
-    m_Value: 0.7
+    m_Value: 0.779
   clamp:
     m_OverrideState: 1
-    m_Value: 65472
+    m_Value: 1
   tint:
     m_OverrideState: 1
     m_Value: {r: 1, g: 1, b: 1, a: 1}
@@ -687,10 +687,10 @@ MonoBehaviour:
   active: 1
   normalBias:
     m_OverrideState: 1
-    m_Value: 0.05
+    m_Value: 0.1
   viewBias:
     m_OverrideState: 1
-    m_Value: 0.1
+    m_Value: 0.106
   scaleBiasWithMinProbeDistance:
     m_OverrideState: 1
     m_Value: 0
