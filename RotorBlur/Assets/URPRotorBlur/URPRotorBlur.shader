@@ -16,6 +16,7 @@ Shader "HoverHere/URPRotorBlur"
 
 
         [Header(Manual Spread Alpha)]
+        _ExternalRotorAlpha("External Rotor Alpha", Range(0, 1)) = 1.0
         _InstanceCount("Instance Count", Float) = 2
         _BladeCount("Blade Count", Float) = 2
         _SamplesPerBlade("Samples Per Blade", Float) = 1

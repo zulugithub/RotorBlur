@@ -69,7 +69,7 @@ Material:
     - _DebugVisualizeAlpha: 0
     - _DiffuseStrength: 0.25
     - _EnvReflectionIntensity: 0.6
-    - _Exposure: 1.01
+    - _Exposure: 0.5
     - _FadeDiskAlpha: 1
     - _GlintPower: 128
     - _GlintStrength: 4
@@ -89,6 +89,6 @@ Material:
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _SpecColor: {r: 1, g: 0.98, b: 0.92, a: 1}
-    - _Tint: {r: 0.5, g: 0.5, b: 0.5, a: 0.5}
+    - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

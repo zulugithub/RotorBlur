@@ -109,10 +109,10 @@ Material:
     - _DstBlendAlpha: 0
     - _EnvironmentReflections: 1
     - _GlossMapScale: 1
-    - _Glossiness: 0.4
+    - _Glossiness: 0.07
     - _GlossyReflections: 1
     - _HueVariationKwToggle: 0
-    - _Metallic: 0.389
+    - _Metallic: 0.55
     - _Mode: 0
     - _NormalMapKwToggle: 0
     - _OcclusionStrength: 1
@@ -143,7 +143,7 @@ Material:
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.8396226, g: 0.7950672, b: 0.66140085, a: 1}
-    - _Color: {r: 0.8396226, g: 0.7950672, b: 0.66140085, a: 1}
+    - _Color: {r: 0.8616352, g: 0.8616352, b: 0.8616352, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _HueVariationColor: {r: 1, g: 0.5, b: 0, a: 0.1}
     - _SpecColor: {r: 0.2, g: 0.2, b: 0.2, a: 1}
