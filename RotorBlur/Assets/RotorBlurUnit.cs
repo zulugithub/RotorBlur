@@ -4,18 +4,20 @@ using UnityEngine.Rendering.Universal;
 
 public class RotorBlurUnit : MonoBehaviour
 {
-    [Header("Ziele & Geometrie")]
+    [Header("Direct Reference")]
+    [SerializeField] private Control calculator;
+
+    [Header("Target & Geometry")]
     [Tooltip("Alle physischen 3D-Meshes dieser Rotor-Einheit (z.B. Hub oder alle Blätter eines Rotors inkl. Flapping)")]
     public GameObject sourceRoot;
     [Tooltip("Die Proxy-Hülle (z.B. default-Child von bound_hub oder bound_blade)")]
     public Renderer proxyRenderer;
-    [Tooltip("Transparent proxy draw order; higher values render later.")]
-    public int proxySortingOrder;
     [Tooltip("Das Shader-Material (Custom/Bound_Hub_RotationBlurShader_URP)")]
     public Material blurMaterial;
-    [Min(1)] public int bladeCount = 2;
+    [Tooltip("Transparent proxy draw order; higher values render later.")]
+    public int proxySortingOrder;
 
-    [Header("Capture-Einstellungen")]
+    [Header("Capture-Settings")]
     public int textureSize = 512;
     public bool controlClipping = true;
     public float clippingDivisor = 1.4f;
@@ -24,7 +26,8 @@ public class RotorBlurUnit : MonoBehaviour
     [Header("Blur-Parameter")]
     [Range(0f, 360f)] public float spreading = 40f;
     [Range(0.01f, 2f)] public float sigma = 0.35f;
-    [Range(0.1f, 5f)] public float texScale = 1.0f;
+    
+    float texScale = 1.0f;
 
     private static Camera sharedCaptureCam;
     private static readonly List<RotorBlurUnit> allUnits = new List<RotorBlurUnit>();
@@ -126,6 +129,15 @@ public class RotorBlurUnit : MonoBehaviour
     {
         Camera mainCam = Camera.main;
         if (mainCam == null || sharedCaptureCam == null || proxyRenderer == null || runtimeMaterial == null) return;
+
+        if (calculator == null) return;
+
+        float rpm             = calculator.rpm             ;
+        float flap_A_deg      = calculator.flap_A_deg      ;
+        float flap_B_deg      = calculator.flap_B_deg      ;
+        float cone_angle_deg  = calculator.cone_angle_deg  ;
+        float blade_angle_deg = calculator.blade_angle_deg ;
+
 
         // 1. Use the main camera's viewpoint so projection follows its position and rotation.
         sharedCaptureCam.CopyFrom(mainCam);

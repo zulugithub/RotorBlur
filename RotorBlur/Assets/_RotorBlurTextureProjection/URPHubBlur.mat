@@ -7,16 +7,16 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: URPRotorBlur
-  m_Shader: {fileID: 4800000, guid: fb3f8ebb9209e084e9a381d8ba94ed30, type: 3}
+  m_Name: URPHubBlur
+  m_Shader: {fileID: 4800000, guid: 5c81372d981403744adbdda4433c9c11, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords: []
-  m_LightmapFlags: 4
+  m_LightmapFlags: 0
   m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
+  m_CustomRenderQueue: 3018
   stringTagMap: {}
   disabledShaderPasses:
   - MOTIONVECTORS
@@ -89,64 +89,75 @@ Material:
     - _AlphaOffset: 0.05
     - _AlphaPower: 15.48
     - _AlphaToMask: 0
-    - _AmbientStrength: 0.63
+    - _AmbientStrength: 0.146
     - _BaseOpacityScale: 0.75
-    - _BladeCount: 0
+    - _BladeCount: 1
     - _Blend: 0
     - _BlendMode: 0
     - _BlendModePreserveSpecular: 1
-    - _BlurTransparency: 0
+    - _BlurTransparency: 1
     - _BumpScale: 1
-    - _CameraAngleAlpha: 0
+    - _CameraAngleAlpha: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
-    - _Cull: 2
+    - _Cull: 0
     - _Cutoff: 0.5
     - _DebugVisualizeAlpha: 0
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
-    - _DiffuseStrength: 0.35
-    - _DstBlend: 0
-    - _DstBlendAlpha: 0
-    - _EnvReflectionIntensity: 0
+    - _DiffuseStrength: 0.115
+    - _DstBlend: 10
+    - _DstBlendAlpha: 10
+    - _EnvReflectionIntensity: 0.393
     - _EnvironmentReflections: 1
     - _ExternalRotorAlpha: 1
-    - _FadeDiskAlpha: 0
+    - _FadeDiskAlpha: 1
     - _GlintPower: 319
     - _GlintStrength: 9.76
     - _GlossMapScale: 0
-    - _Glossiness: 0
+    - _Glossiness: 0.83
     - _GlossyReflections: 0
-    - _InstanceCount: 0
+    - _InstanceCount: 1
     - _MainRotorSampleOpacity: 1
     - _Metallic: 0
     - _OcclusionStrength: 1
+    - _Opacity: 0.1
     - _Parallax: 0.005
-    - _QueueOffset: 0
+    - _QueueControl: 0
+    - _QueueOffset: 18
     - _ReceiveShadows: 1
     - _ReflectionArcJitter: 0.0845
     - _RpmOffset: 0
-    - _SampleAlpha: 0
+    - _SampleAlpha: 1
     - _SampleOpacityScale: 0.92
-    - _SamplesPerBlade: 0
-    - _Smoothness: 0.564
+    - _SamplesPerBlade: 1
+    - _Smoothness: 0.203
     - _SmoothnessTextureChannel: 0
-    - _SpecIntensity: 100
+    - _SpecIntensity: 2.2
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
-    - _Surface: 0
+    - _Surface: 1
     - _TestAlpha: 0.25
+    - _UseAoMap: 0
+    - _UseColorMap: 0
     - _UseConstantMainRotorAlpha: 0
-    - _UseInstanceAlphaArray: 0
-    - _WorkflowMode: 1
+    - _UseEmissiveMap: 0
+    - _UseInstanceAlphaArray: 1
+    - _UseMetallicMap: 0
+    - _UseNormalMap: 1
+    - _UseOpacityMap: 0
+    - _UseRoughnessMap: 0
+    - _WorkflowMode: 0
     - _XRMotionVectorsPass: 1
-    - _ZWrite: 1
+    - _ZWrite: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _Color: {r: 1, g: 1, b: 1, a: 0.03137255}
+    - _Color: {r: 0.54088044, g: 0.54088044, b: 0.54088044, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 1, g: 1, b: 1, a: 1}
+    - _UvOffset: {r: 0, g: 0, b: 0, a: 0}
+    - _UvTiling: {r: 1, g: 1, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &5999657381670916148
