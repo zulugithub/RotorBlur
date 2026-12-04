@@ -2,66 +2,64 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class RotorBlurManager : MonoBehaviour
+public class Control : MonoBehaviour
 {
-    [Header("Alle RotorBlurUnits in der Szene")]
+    [Header("All RotorBlurUnits in the Scene")]
     public RotorBlurUnit[] units;
 
-    [Tooltip("Leitet den Blur-Winkel aus RPM, Blattzahl und Framezeit ab.")]
-    public bool automaticSpreading = true;
-
-    [Header("Rotierende 3D-Objekte")]
+    [Header("Rotating 3D-Objects")]
     public Transform[] rotatingParts;
 
     private Slider slider_rpm;
-    private Slider slider_sigma;
-    private Slider slider_spreading;
-    private Slider slider_texScale;
-    private Toggle toggle_automatic_spreading;
-
+    private Slider slider_flap_A_deg;
+    private Slider slider_flap_B_deg;
+    private Slider slider_cone_angle_deg;
+    private Slider slider_blade_angle_deg;
+   
     private TextMeshProUGUI text_rpm;
-    private TextMeshProUGUI text_sigma;
-    private TextMeshProUGUI text_spreading;
-    private TextMeshProUGUI text_texScale;
+    private TextMeshProUGUI text_flap_A_deg;
+    private TextMeshProUGUI text_flap_B_deg;
+    private TextMeshProUGUI text_cone_angle_deg;
+    private TextMeshProUGUI text_blade_angle_deg;
+ 
+
+    public float rpm             {get; private set;}
+    public float flap_A_deg      {get; private set;}
+    public float flap_B_deg      {get; private set;}
+    public float cone_angle_deg  {get; private set;}
+    public float blade_angle_deg {get; private set;}
+
 
     void Awake()
     {
-        slider_rpm = GameObject.Find("Slider_rpm")?.GetComponent<Slider>();
-        slider_sigma = GameObject.Find("Slider_sigma")?.GetComponent<Slider>();
-        slider_spreading = GameObject.Find("Slider_spreading")?.GetComponent<Slider>();
-        slider_texScale = GameObject.Find("Slider_texScale")?.GetComponent<Slider>();
-        toggle_automatic_spreading  = GameObject.Find("Toggle_automatic_spreading")?.GetComponent<Toggle>();
+        slider_rpm              = GameObject.Find("Slider_rpm")?.GetComponent<Slider>();
+        slider_flap_A_deg       = GameObject.Find("Slider_flap_A_deg")?.GetComponent<Slider>();
+        slider_flap_B_deg       = GameObject.Find("Slider_flap_B_deg")?.GetComponent<Slider>();
+        slider_cone_angle_deg   = GameObject.Find("Slider_cone_angle_deg")?.GetComponent<Slider>();
+        slider_blade_angle_deg  = GameObject.Find("Slider_blade_angle_deg")?.GetComponent<Slider>();
 
-        text_rpm = GameObject.Find("Text_rpm (1)")?.GetComponent<TextMeshProUGUI>();
-        text_sigma = GameObject.Find("Text_sigma (1)")?.GetComponent<TextMeshProUGUI>();
-        text_spreading = GameObject.Find("Text_spreading (1)")?.GetComponent<TextMeshProUGUI>();
-        text_texScale = GameObject.Find("Text_texScale (1)")?.GetComponent<TextMeshProUGUI>();
-
-        if (toggle_automatic_spreading != null)
-            automaticSpreading = toggle_automatic_spreading.isOn;
-
-        if (slider_spreading != null)
-            slider_spreading.interactable = !automaticSpreading;
+        text_rpm                = GameObject.Find("Text_rpm (1)")?.GetComponent<TextMeshProUGUI>();
+        text_flap_A_deg         = GameObject.Find("Text_flap_A (1)")?.GetComponent<TextMeshProUGUI>();
+        text_flap_B_deg         = GameObject.Find("Text_flap_B (1)")?.GetComponent<TextMeshProUGUI>();
+        text_cone_angle_deg     = GameObject.Find("Text_cone_angle (1)")?.GetComponent<TextMeshProUGUI>();
+        text_blade_angle_deg    = GameObject.Find("Text_blade_angle (1)")?.GetComponent<TextMeshProUGUI>();
     }
 
     void Update()
     {
-        if (toggle_automatic_spreading != null)
-            automaticSpreading = toggle_automatic_spreading.isOn;
+        rpm              = slider_rpm              != null ? slider_rpm.value : 150f;
+        flap_A_deg       = slider_flap_A_deg       != null ? slider_flap_A_deg.value : 0f;
+        flap_B_deg       = slider_flap_B_deg       != null ? slider_flap_B_deg.value : 0f;
+        cone_angle_deg   = slider_cone_angle_deg   != null ? slider_cone_angle_deg.value : 0f;
+        blade_angle_deg  = slider_blade_angle_deg  != null ? slider_blade_angle_deg.value : 0f;
 
-        if (slider_spreading != null)
-            slider_spreading.interactable = !automaticSpreading;
+        if ( text_rpm             != null) text_rpm.text              = rpm.ToString("0");
+        if ( text_flap_A_deg      != null) text_flap_A_deg.text       = flap_A_deg.ToString("0.00");
+        if ( text_flap_B_deg      != null) text_flap_B_deg.text       = flap_B_deg.ToString("0.00");
+        if ( text_cone_angle_deg  != null) text_cone_angle_deg.text   = cone_angle_deg.ToString("0.00");
+        if ( text_blade_angle_deg != null) text_blade_angle_deg.text  = blade_angle_deg.ToString("0.00");
 
-        float rpm = slider_rpm != null ? slider_rpm.value : 150f;
-        float sigma = slider_sigma != null ? slider_sigma.value : 0.35f;
-        float spreading = slider_spreading != null ? slider_spreading.value : 40f;
-        float texScale = slider_texScale != null ? slider_texScale.value : 1.0f;
-
-        if (text_rpm != null) text_rpm.text = rpm.ToString("0");
-        if (text_sigma != null) text_sigma.text = sigma.ToString("0.00");
-        if (text_texScale != null) text_texScale.text = texScale.ToString("0.00");
-
-        // 1. Physische Teile drehen
+        // 1. Rotate parts
         float deltaAngle = -rpm * 6.0f * Time.deltaTime;
         if (rotatingParts != null)
         {
@@ -72,7 +70,8 @@ public class RotorBlurManager : MonoBehaviour
             }
         }
 
-        // 2. Blur-Parameter an alle RotorBlurUnits übergeben
+        /*
+        // 2. Blur-Parameter for all RotorBlurUnits 
         float displaySpreading = automaticSpreading ? 0f : spreading;
         float maximumSpreading = 45f; // deg
         if (units != null)
@@ -107,11 +106,12 @@ public class RotorBlurManager : MonoBehaviour
         if (text_spreading != null)
             text_spreading.text = displaySpreading.ToString("0");
 
-
+         */
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             Application.Quit();
         }
+      
     }
 
     private static float CalculateSpreading(float rpm, int bladeCount, float deltaTime)
