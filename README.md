@@ -1,33 +1,52 @@
-
 # RotorBlur / Unity 6000.5.6 / URP
 
 ![](https://github.com/zulugithub/RotorBlur/blob/main/RotorBlur.png?raw=true "Title")
 ![](https://github.com/zulugithub/RotorBlur/blob/main/sketch.png?raw=true "Title")
 
-## Introduction
+## Render Texture Principle
 
 Rotor blur similar to DCS' helicopter rotor blur.
 
-A second camera renders the complex 3D rotor geometry into a “render texture” that is projected onto a simple shell body ("cylinder") and blurred by a custom shader. 
+A second camera renders the complex 3D rotor geometry into a “render texture” that is projected onto a simple shell body ("cylinder" / bound mesh) and blurred by a custom shader.
 
-The blur is created with following steps:
-1. Second orthographic camera "Capture Camera" focuses on rotor and renders only this geometry (layer "rotor") to a low res render-texture (256x256, R32G32B32A32_SFLOAT)
-2. Main camera renders shell body (layer "cylinder"). Vertex shader passes rotor's local mesh to fragment shader (TEXCOORD0). 
-3. Fragment shader rotates point P1 by a given amount --> P2
-4. Fragment shader calculates point P2's render-texture screen space position, then sampling the render-texture at this position
-5. The color is weighted by sigma (see Gaussian distribution equation) and mixed to the main cameras fragment output  
+The blur is created with the following steps:
+1. A shared capture camera (configured from `Main Camera`) focuses on the rotor and renders only geometry on the capture layer (`RotorCapture`) into a `RenderTexture` (configurable resolution and format, e.g., `512x512` for blades and `256x256` for hub, `ARGBHalf` by default).
+2. The main camera renders the bound shell body. The vertex shader passes the rotor's local mesh position to the fragment shader (`TEXCOORD0`).
+3. The fragment shader rotates point `P1` by a given amount to `P2`.
+4. The fragment shader calculates `P2`'s render-texture sampling position and samples the render texture at that position.
+5. The sampled color is weighted by `sigma` (Gaussian distribution) and blended into the main camera's fragment output.
 
-Depth reprojection (prior to above step)
-- "Capture Camera"'s clipping planes are updated by the c# cript to be as close as possible to the rotor hub. Therefore the depth image uses its range fully to describe closer or further away parts of the rotor.
-- The depth texture is scanned with the same method, described above.
-- ... TBD
+### Depth Reprojection
+- The capture camera's near and far clipping planes are dynamically fitted to the rotor/bound bounds (`controlClipping` / `clippingDivisor`) so depth precision is concentrated around the rotor assembly.
+- A depth `RenderTexture` (`RenderTextureFormat.Depth`, bound to `_DepthTex`, or bypassed when `bypassDepthTexture` is enabled) is rendered alongside the color texture and projected with the sampling matrices.
+
+## Additional Instancing Principle
+
+In addition to the projected “render texture” bound pass, instancing of the source rotor geometry (`Graphics.RenderMeshInstanced`) is used to populate multi-blade and multi-sample rotational sweeps into the capture render texture.
+
+## Setup & Scene Hierarchy
+
+1. **Layer:** Create the `RotorCapture` layer in **Project Settings > Tags and Layers** (or set `captureLayerName` on `MainrotorBlurController`).
+2. **Hierarchy:** Under `Helicopters_Available/<HelicopterName>/Mainrotor_Blur` (or `3D_Mainrotor/Mainrotor_Blur`), provide:
+   - `Mainrotor_Blade` and `Mainrotor_Blade_Bound`
+   - `Mainrotor_Hub` and `Mainrotor_Hub_Bound`
+3. **Mesh Read/Write:** Enable **Read/Write** on the blade bound mesh if runtime bound deformation (`cone_angle_deg`, `blade_angle_deg`, `flap_A_deg`, `flap_B_deg`) is used.
+
+## Blade & Hub Blur, RPM Fade, and Material Overrides
+
+- **Separate Blade & Hub Sub-Systems:** `MainrotorBlurController` manages **Blade** and **Hub** independently with their own `RenderTexture` sizes (`bladeTextureSize`, `hubTextureSize`), element counts, sample counts, spread angles, `sigma`, transparency values, and bound sorting orders, applying blade pitch and cone angles only to the blade instances.
+- **RPM Fade Curve:** `EvaluateRpmFadedParameters` blends from initial low-RPM values to target values across `rpmFadeStart` → `rpmFadeEnd` using `Helper.Step`, while `BladeTransparency` and `HubTransparency` use a fast-rising quarter-sine curve over `[rpmFadeStart, rpmFadeEnd * transparencyEndFactor]` (`transparencyEndFactor` defaults to `0.5`).
+- **Material Overrides:** Source materials are converted at runtime to `Universal Render Pipeline/Lit` (transparent blending with instancing enabled) with independent **Blade** and **Hub** overrides for base color (`#959595`), metallic (`0.98`), smoothness (`0.75`), and transparency, and with specular highlights and environment reflections disabled by default.
 
 
-Shader: 
+
+## Direct Links
+
+Shader:
 https://github.com/zulugithub/RotorBlur/blob/main/RotorBlur/Assets/Bound_Hub_RotationBlurShader.shader
 
 C# script:
-https://github.com/zulugithub/RotorBlur/blob/main/RotorBlur/Assets/RotorBlurUnit.cs
+https://github.com/zulugithub/RotorBlur/blob/main/RotorBlur/Assets/Scripting/MainrotorBlurController.cs
 
 ## Credits
 
@@ -38,4 +57,4 @@ https://forum.unity.com/threads/what-kind-of-shader-creates-this-blured-helicopt
 This software is licensed under the GPLv3 license. A copy of the license can
 be found in `LICENSE.txt`
 
-![](https://github.com/zulugithub/RotorBlur/blob/main/RotorBlur2.png?raw=true "Title")
+![](https://github.com/zulugithub/RotorBlur/blob/main/RotorBlur2.png?raw=true "Example")
