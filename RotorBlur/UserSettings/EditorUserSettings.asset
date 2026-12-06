@@ -6,7 +6,7 @@ EditorUserSettings:
   serializedVersion: 4
   m_ConfigSettings:
     GraphicsSettingsInspector_UserSettings:
-      value: 18134705175a055722080a3115371d4a0d55006876786860616b0471b8b6616bacb465bab56f6e656c51be6e51234d7de203190efa02040e371bf10225e600163fc415c058925d29c51008d7e813d6eadbd39ad8dde5e3ddccd6aef5bac5e0f1e3f4b7e8aba4b2f5a4a6e8b4bdd1c6c8f3cfb9c0c9d4f9ceaad7dddab0d6f3c0cad39194c4
+      value: 18134705175a055722080a3115371d4a0d55006876786860616b0471b8b96676b4b160bfb56f666b6f57b96e51234d7de203190efa02040e371bf10225e600163fc415c058925d29c51008d7e813d6eadbd39ad8dde5e3ddccd6aef5bac5e0f1e3f4b7e8aba4b2f5a4a6e8b4bdd1c6c8f3cfb9c0c9d4f9ceaad7dddab0d6f3c0cad39194c4
       flags: 0
     QuickInstaller_com.unity.purchasing_installRecorded:
       value: 2550581500
@@ -16,6 +16,21 @@ EditorUserSettings:
       flags: 0
     RecentlyUsedSceneGuid-0:
       value: 5a5757560101590a5d0c0e24427b5d44434e4c7a7b7a23677f2b4565b7b5353a
+      flags: 0
+    RecentlyUsedSceneGuid-1:
+      value: 5002500556030f5e550a0f7548200d4415161b292d7973607e7d1f61b4e53769
+      flags: 0
+    RecentlyUsedSceneGuid-2:
+      value: 5101020504510f0358595a7b47735b444f1649792f717562282f4a66b3b83139
+      flags: 0
+    RecentlyUsedSceneGuid-3:
+      value: 5100010304565b0e5c5f5d7748255c441215487a7f2c2467297f4e66b5b86669
+      flags: 0
+    RecentlyUsedSceneGuid-4:
+      value: 50030c5357010c020c0a0f7415220f44414f1e7d2a2974647e7b4a30b7e6623c
+      flags: 0
+    RecentlyUsedSceneGuid-5:
+      value: 5a540d0201515b0b54565d714020094440154e797571276874701e35e4e6616e
       flags: 0
     RecentlyUsedScenePath-0:
       value: 22424703114646680e0b0227036c6c111b07142f1f2b233e2867083debf42d

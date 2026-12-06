@@ -76,6 +76,7 @@ namespace HoverHere.RotorBlur
         [Header("Bound Blur Material (Mat_RotorBlur)")]
         [Tooltip("Material using Custom/Bound_Hub_RotationBlurShader_URP (e.g. Mat_RotorBlur).")]
         [SerializeField] private Material boundBlurMaterial;
+        [SerializeField] private Material rotorBlurSourceMaterial;
         [SerializeField] private int bladeBoundSortingOrder = 0;
         [SerializeField] private int hubBoundSortingOrder = 1;
 
@@ -158,6 +159,7 @@ namespace HoverHere.RotorBlur
         [SerializeField] private bool bypassDepthTexture = false;
         [SerializeField] private bool logProjectionDebug = false;
         [Min(0.1f)] [SerializeField] private float diagnosticLogIntervalSec = 2.0f;
+        [SerializeField] private bool showColorRtPreview = false;
 
         private sealed class SubSystemState
         {
@@ -315,13 +317,35 @@ namespace HoverHere.RotorBlur
 
 
 
+        private void OnGUI()
+        {
+            if (!showColorRtPreview)
+            {
+                return;
+            }
 
+            const int previewSize = 256;
+            int y = 10;
 
+            if (_blade.ColorRT != null)
+            {
+                float bladeAlpha = (_blade.SourceRuntimeMats != null && _blade.SourceRuntimeMats.Length > 0 && _blade.SourceRuntimeMats[0] != null)
+                    ? _blade.SourceRuntimeMats[0].GetColor(BaseColorId).a
+                    : -1f;
+                GUI.Label(new Rect(10, y, 260, 20), $"Blade RT (a={bladeAlpha:F2})");
+                GUI.DrawTexture(new Rect(10, y + 20, previewSize, previewSize), _blade.ColorRT, ScaleMode.ScaleToFit, alphaBlend: true);
+                y += previewSize + 30;
+            }
 
-
-
-
-
+            if (_hub.ColorRT != null)
+            {
+                float hubAlpha = (_hub.SourceRuntimeMats != null && _hub.SourceRuntimeMats.Length > 0 && _hub.SourceRuntimeMats[0] != null)
+                    ? _hub.SourceRuntimeMats[0].GetColor(BaseColorId).a
+                    : -1f;
+                GUI.Label(new Rect(10, y, 260, 20), $"Hub RT (a={hubAlpha:F2})");
+                GUI.DrawTexture(new Rect(10, y + 20, previewSize, previewSize), _hub.ColorRT, ScaleMode.ScaleToFit, alphaBlend: true);
+            }
+        }
 
 
 
@@ -1119,19 +1143,31 @@ namespace HoverHere.RotorBlur
             _runtimeBladeBoundMesh.RecalculateBounds();
         }
 
-        private static Material ConvertSourceMaterialForTransparency(
+        private Material ConvertSourceMaterialForTransparency(
             Material original,
             string runtimeName,
             bool enableInstancing,
             MaterialOverrideConfig config)
         {
-            Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
-            Shader fallback = urpLit != null ? urpLit : Shader.Find("Sprites/Default");
-
-            Material mat = new Material(fallback)
+            if (rotorBlurSourceMaterial == null)
             {
-                name = runtimeName
-            };
+                Debug.LogError("Rotor blur source material is missing!", this);
+                return null;
+            }
+
+            Material mat = new Material(rotorBlurSourceMaterial)
+            {
+                name = runtimeName,
+                enableInstancing = enableInstancing
+            }; 
+
+            // Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
+            // Shader fallback = urpLit != null ? urpLit : Shader.Find("Sprites/Default");
+
+            // Material mat = new Material(fallback)
+            // {
+            //     name = runtimeName
+            // }; 
 
             if (original != null)
             {
@@ -1149,14 +1185,25 @@ namespace HoverHere.RotorBlur
                 }
             }
 
-            if (mat.HasProperty(SurfaceId)) mat.SetFloat(SurfaceId, 1f);
-            if (mat.HasProperty(BlendId)) mat.SetFloat(BlendId, 0f);
+            if (mat.HasProperty(SurfaceId))  mat.SetFloat(SurfaceId, 1f);
+            if (mat.HasProperty(BlendId))    mat.SetFloat(BlendId, 0f);
             if (mat.HasProperty(SrcBlendId)) mat.SetFloat(SrcBlendId, (float)BlendMode.SrcAlpha);
             if (mat.HasProperty(DstBlendId)) mat.SetFloat(DstBlendId, (float)BlendMode.OneMinusSrcAlpha);
-            if (mat.HasProperty(ZWriteId)) mat.SetFloat(ZWriteId, 0f);
+            if (mat.HasProperty(ZWriteId))   mat.SetFloat(ZWriteId, 0f);
             mat.SetOverrideTag("RenderType", "Transparent");
+
             mat.renderQueue = (int)RenderQueue.Transparent;
+
+            // Explicit shader keyword configuration
             mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.DisableKeyword("_ALPHATEST_ON");
+            mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            mat.DisableKeyword("_ALPHAMODULATE_ON");
+
+            // Ensure the material is transparent
+            mat.SetShaderPassEnabled("DepthOnly", false);
+            mat.SetShaderPassEnabled("ShadowCaster", false);
+
 
             if (enableInstancing)
             {
@@ -1164,6 +1211,19 @@ namespace HoverHere.RotorBlur
             }
 
             ApplyMaterialOverrideConfig(mat, original, config);
+
+            // DEBUG: Inspect actual runtime material configuration
+            Debug.Log(
+                $"ROTOR MATERIAL DEBUG: {mat.name}\n" +
+                $"Shader: {(mat.shader != null ? mat.shader.name : "NULL")}\n" +
+                $"Surface: {(mat.HasProperty("_Surface") ? mat.GetFloat("_Surface").ToString() : "MISSING")}\n" +
+                $"Blend: {(mat.HasProperty("_Blend") ? mat.GetFloat("_Blend").ToString() : "MISSING")}\n" +
+                $"ZWrite: {(mat.HasProperty("_ZWrite") ? mat.GetFloat("_ZWrite").ToString() : "MISSING")}\n" +
+                $"RenderQueue: {mat.renderQueue}\n" +
+                $"Transparent Keyword: {mat.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT")}\n" +
+                $"BaseColor: {(mat.HasProperty("_BaseColor") ? mat.GetColor("_BaseColor").ToString() : "MISSING")}"
+            );
+
             return mat;
         }
 

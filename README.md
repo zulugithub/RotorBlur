@@ -38,7 +38,9 @@ In addition to the projected “render texture” bound pass, instancing of the 
 - **RPM Fade Curve:** `EvaluateRpmFadedParameters` blends from initial low-RPM values to target values across `rpmFadeStart` → `rpmFadeEnd` using `Helper.Step`, while `BladeTransparency` and `HubTransparency` use a fast-rising quarter-sine curve over `[rpmFadeStart, rpmFadeEnd * transparencyEndFactor]` (`transparencyEndFactor` defaults to `0.5`).
 - **Material Overrides:** Source materials are converted at runtime to `Universal Render Pipeline/Lit` (transparent blending with instancing enabled) with independent **Blade** and **Hub** overrides for base color (`#959595`), metallic (`0.98`), smoothness (`0.75`), and transparency, and with specular highlights and environment reflections disabled by default.
 
+## XR Suport
 
+Tested with Pimax 8K X/ PimaxClient 2.0.5.
 
 ## Direct Links
 
