@@ -19,11 +19,28 @@ namespace HoverHere.RotorBlur
 
         private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
+        private static readonly int MetallicId = Shader.PropertyToID("_Metallic");
+        private static readonly int SpecularHighlightsId = Shader.PropertyToID("_SpecularHighlights");
+        private static readonly int EnvironmentReflectionsId = Shader.PropertyToID("_EnvironmentReflections");
         private static readonly int SurfaceId = Shader.PropertyToID("_Surface");
         private static readonly int BlendId = Shader.PropertyToID("_Blend");
         private static readonly int SrcBlendId = Shader.PropertyToID("_SrcBlend");
         private static readonly int DstBlendId = Shader.PropertyToID("_DstBlend");
         private static readonly int ZWriteId = Shader.PropertyToID("_ZWrite");
+
+        private struct MaterialOverrideConfig
+        {
+            public bool OverrideBaseColor;
+            public Color BaseColor;
+            public bool OverrideMetallic;
+            public float Metallic;
+            public bool OverrideSmoothness;
+            public float Smoothness;
+            public bool SpecularHighlights;
+            public bool EnvironmentReflections;
+            public float Transparency;
+        }
 
         [Header("Hierarchy Lookup")]
         [SerializeField] private Transform helicoptersAvailable;
@@ -56,25 +73,50 @@ namespace HoverHere.RotorBlur
         [SerializeField] private float innerBoreRadius = 0.5f;
         [SerializeField] private float deformationChangeThreshold = 0.01f;
 
-        [Header("Rotor & Blur Parameters")]
+        [Header("Rotor Flight Parameters")]
         [Min(0f)] public float rpm = 550f;
         public float flap_A_deg = 0f;
         public float flap_B_deg = 0f;
         public float cone_angle_deg = 0f;
         public float blade_angle_deg = 8f;
-
-        [Range(2, 12)] public int bladeCount = 2;
-        [Range(1, 1023)] public int bladeSpreadSamples = 12;
-        [Range(0f, 360f)] public float bladeSpreadDeg = 35f;
-
-        public bool automaticSpreading = true;
-        [Range(0f, 360f)] public float spreading = 40f;
-        [Range(0.01f, 2f)] public float sigma = 0.35f;
         public float texScale = 1.0f;
+        public bool automaticSpreading = true;
 
+        [Header("Blade Capture & Blur Parameters")]
+        [Range(2, 12)] public int bladeCount = 2;
+        [Range(1, 128)] public int bladeSpreadSamples = 12;
+        [Range(0f, 360f)] public float bladeSpreadDeg = 35f;
+        [Range(0f, 360f)] public float bladeSpreading = 40f;
+        [Range(0.01f, 2f)] public float bladeSigma = 0.35f;
+
+        [Header("Blade Material Overrides")]
+        public bool overrideBladeBaseColor = true;
+        public Color bladeBaseColorOverride = new Color(0x95 / 255f, 0x95 / 255f, 0x95 / 255f, 1f);
+        public bool overrideBladeMetallic = true;
+        [Range(0f, 1f)] public float bladeMetallicOverride = 0.98f;
+        public bool overrideBladeSmoothness = true;
+        [Range(0f, 1f)] public float bladeSmoothnessOverride = 0.75f;
+        public bool bladeSpecularHighlights = true;
+        public bool bladeEnvironmentReflections = false;
         /// <summary>0 = opaque, 1 = transparent (applied to source/instanced materials).</summary>
         [Range(0f, 1f)] public float bladeTransparency = 0f;
 
+        [Header("Hub Capture & Blur Parameters")]
+        [Range(1, 12)] public int hubCount = 1;
+        [Range(1, 128)] public int hubSpreadSamples = 1;
+        [Range(0f, 360f)] public float hubSpreadDeg = 0f;
+        [Range(0f, 360f)] public float hubSpreading = 40f;
+        [Range(0.01f, 2f)] public float hubSigma = 0.35f;
+
+        [Header("Hub Material Overrides")]
+        public bool overrideHubBaseColor = true;
+        public Color hubBaseColorOverride = new Color(0x95 / 255f, 0x95 / 255f, 0x95 / 255f, 1f);
+        public bool overrideHubMetallic = true;
+        [Range(0f, 1f)] public float hubMetallicOverride = 0.98f;
+        public bool overrideHubSmoothness = true;
+        [Range(0f, 1f)] public float hubSmoothnessOverride = 0.75f;
+        public bool hubSpecularHighlights = true;
+        public bool hubEnvironmentReflections = false;
         /// <summary>0 = opaque, 1 = transparent (applied to source/instanced materials).</summary>
         [Range(0f, 1f)] public float hubTransparency = 0f;
 
@@ -83,11 +125,6 @@ namespace HoverHere.RotorBlur
         [SerializeField] private bool usePreBiasInverseForTest = false;
         [SerializeField] private bool logProjectionDebug = false;
         [Min(0.1f)] [SerializeField] private float diagnosticLogIntervalSec = 2.0f;
-
-
-        private static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
-        private static readonly int MetallicId = Shader.PropertyToID("_Metallic");
-
 
         private sealed class SubSystemState
         {
@@ -99,7 +136,7 @@ namespace HoverHere.RotorBlur
             public Renderer SourceRenderer;
             public Renderer BoundRenderer;
 
-            public Material SourceRuntimeMat;
+            public Material[] SourceRuntimeMats;
             public Material BoundRuntimeMat;
 
             public RenderTexture ColorRT;
@@ -129,6 +166,32 @@ namespace HoverHere.RotorBlur
         private float _rotorPhaseDeg;
         private float _nextDiagLogTime;
         private bool _initialized;
+
+        private MaterialOverrideConfig GetBladeMaterialConfig() => new MaterialOverrideConfig
+        {
+            OverrideBaseColor = overrideBladeBaseColor,
+            BaseColor = bladeBaseColorOverride,
+            OverrideMetallic = overrideBladeMetallic,
+            Metallic = bladeMetallicOverride,
+            OverrideSmoothness = overrideBladeSmoothness,
+            Smoothness = bladeSmoothnessOverride,
+            SpecularHighlights = bladeSpecularHighlights,
+            EnvironmentReflections = bladeEnvironmentReflections,
+            Transparency = bladeTransparency
+        };
+
+        private MaterialOverrideConfig GetHubMaterialConfig() => new MaterialOverrideConfig
+        {
+            OverrideBaseColor = overrideHubBaseColor,
+            BaseColor = hubBaseColorOverride,
+            OverrideMetallic = overrideHubMetallic,
+            Metallic = hubMetallicOverride,
+            OverrideSmoothness = overrideHubSmoothness,
+            Smoothness = hubSmoothnessOverride,
+            SpecularHighlights = hubSpecularHighlights,
+            EnvironmentReflections = hubEnvironmentReflections,
+            Transparency = hubTransparency
+        };
 
         private void Awake()
         {
@@ -204,7 +267,7 @@ namespace HoverHere.RotorBlur
                 return false;
             }
 
-            Transform blurRoot = heliTransform.Find(blurRootName);
+            Transform blurRoot = FindBlurRoot(heliTransform, blurRootName);
             if (blurRoot == null)
             {
                 Debug.LogError($"[{nameof(MainrotorBlurController)}] '{blurRootName}' not found under '{heliTransform.name}'.", this);
@@ -213,6 +276,9 @@ namespace HoverHere.RotorBlur
 
             EnsureSharedCaptureCamera();
 
+            int bladeCapacity = Mathf.Max(1, bladeCount * Mathf.Max(1, bladeSpreadSamples));
+            int hubCapacity = Mathf.Max(1, hubCount * Mathf.Max(1, hubSpreadSamples));
+
             bool bladeOk = SetupSubSystem(
                 _blade,
                 blurRoot,
@@ -220,7 +286,8 @@ namespace HoverHere.RotorBlur
                 bladeBoundName,
                 bladeTextureSize,
                 bladeBoundSortingOrder,
-                Mathf.Max(1, bladeCount * Mathf.Max(1, bladeSpreadSamples))
+                bladeCapacity,
+                GetBladeMaterialConfig()
             );
 
             bool hubOk = SetupSubSystem(
@@ -230,7 +297,8 @@ namespace HoverHere.RotorBlur
                 hubBoundName,
                 hubTextureSize,
                 hubBoundSortingOrder,
-                1
+                hubCapacity,
+                GetHubMaterialConfig()
             );
 
             LogFoundObjects(helicoptersAvailable, heliTransform, blurRoot);
@@ -242,13 +310,34 @@ namespace HoverHere.RotorBlur
 
             CacheBladeBoundDeformationData();
             DeformBladeBound(cone_angle_deg, blade_angle_deg, flap_A_deg, flap_B_deg, force: true);
-            ApplyTransparencies();
+            ApplyMaterialSettings();
 
             SetSourceRenderersVisible(_blade, false);
             SetSourceRenderersVisible(_hub, false);
 
             _initialized = true;
             return true;
+        }
+
+        private static Transform FindBlurRoot(Transform heliTransform, string targetName)
+        {
+            Transform direct = heliTransform.Find(targetName);
+            if (direct != null)
+            {
+                return direct;
+            }
+
+            Transform mainRotorGroup = heliTransform.Find("3D_Mainrotor");
+            if (mainRotorGroup != null)
+            {
+                Transform nested = mainRotorGroup.Find(targetName);
+                if (nested != null)
+                {
+                    return nested;
+                }
+            }
+
+            return null;
         }
 
         private bool SetupSubSystem(
@@ -258,7 +347,8 @@ namespace HoverHere.RotorBlur
             string bndName,
             int texSize,
             int sortingOrder,
-            int matrixCapacity)
+            int matrixCapacity,
+            MaterialOverrideConfig matConfig)
         {
             state.SourceTransform = blurRoot.Find(srcName);
             state.BoundTransform = blurRoot.Find(bndName);
@@ -290,12 +380,20 @@ namespace HoverHere.RotorBlur
                 state.BoundRenderer.sharedMaterial = state.BoundRuntimeMat;
             }
 
-            state.SourceRuntimeMat = ConvertSourceMaterialForTransparency(
-                state.SourceRenderer.sharedMaterial,
-                $"{srcName}_RuntimeMat",
-                enableInstancing: true
-            );
-            state.SourceRenderer.sharedMaterial = state.SourceRuntimeMat;
+            Material[] origMats = state.SourceRenderer.sharedMaterials;
+            int matCount = Mathf.Max(1, origMats != null ? origMats.Length : 1);
+            state.SourceRuntimeMats = new Material[matCount];
+            for (int i = 0; i < matCount; i++)
+            {
+                Material orig = (origMats != null && i < origMats.Length) ? origMats[i] : null;
+                state.SourceRuntimeMats[i] = ConvertSourceMaterialForTransparency(
+                    orig,
+                    $"{srcName}_RuntimeMat_{i}",
+                    enableInstancing: true,
+                    matConfig
+                );
+            }
+            state.SourceRenderer.sharedMaterials = state.SourceRuntimeMats;
 
             state.Matrices = new Matrix4x4[Mathf.Max(1, matrixCapacity)];
             RebuildRenderTextures(state, texSize);
@@ -398,20 +496,43 @@ namespace HoverHere.RotorBlur
             float dt = Time.deltaTime;
             _rotorPhaseDeg = Mathf.Repeat(_rotorPhaseDeg + rpm * 6f * dt, 360f);
 
-            float activeSpreading = automaticSpreading
+            float activeBladeSpreading = automaticSpreading
                 ? CalculateSpreading(rpm, bladeCount, dt)
-                : spreading;
+                : bladeSpreading;
+
+            float activeHubSpreading = automaticSpreading
+                ? CalculateSpreading(rpm, hubCount, dt)
+                : hubSpreading;
 
             DeformBladeBound(cone_angle_deg, blade_angle_deg, flap_A_deg, flap_B_deg, force: false);
-            ApplyTransparencies();
+            ApplyMaterialSettings();
 
-            RenderSubSystem(_hub, mainCam, activeSpreading, isBlade: false);
-            RenderSubSystem(_blade, mainCam, activeSpreading, isBlade: true);
+            RenderSubSystem(
+                _hub,
+                mainCam,
+                activeHubSpreading,
+                hubSigma,
+                hubCount,
+                hubSpreadSamples,
+                hubSpreadDeg,
+                applyBladePitchAndCone: false
+            );
+
+            RenderSubSystem(
+                _blade,
+                mainCam,
+                activeBladeSpreading,
+                bladeSigma,
+                bladeCount,
+                bladeSpreadSamples,
+                bladeSpreadDeg,
+                applyBladePitchAndCone: true
+            );
 
             if (logProjectionDebug && Time.unscaledTime >= _nextDiagLogTime)
             {
                 _nextDiagLogTime = Time.unscaledTime + diagnosticLogIntervalSec;
-                LogProjectionDebug(activeSpreading);
+                LogProjectionDebug(activeBladeSpreading, activeHubSpreading);
             }
         }
 
@@ -463,37 +584,56 @@ namespace HoverHere.RotorBlur
             }
         }
 
-        private void RenderSubSystem(SubSystemState state, Camera mainCam, float activeSpreading, bool isBlade)
+        private void RenderSubSystem(
+            SubSystemState state,
+            Camera mainCam,
+            float activeSpreading,
+            float activeSigma,
+            int count,
+            int spreadSamples,
+            float spreadDeg,
+            bool applyBladePitchAndCone)
         {
-            if (_sharedCaptureCam == null || state.ColorRT == null || state.SourceMesh == null || state.SourceRuntimeMat == null)
+            if (_sharedCaptureCam == null || state.ColorRT == null || state.SourceMesh == null ||
+                state.SourceRuntimeMats == null || state.SourceRuntimeMats.Length == 0)
             {
                 return;
             }
 
-            int instanceCount = BuildInstanceMatrices(state, isBlade);
+            int instanceCount = BuildInstanceMatrices(state, count, spreadSamples, spreadDeg, applyBladePitchAndCone);
             if (instanceCount <= 0)
             {
                 return;
             }
 
-            if (!state.SourceRuntimeMat.enableInstancing)
-            {
-                state.SourceRuntimeMat.enableInstancing = true;
-            }
-
             ConfigureCaptureCamera(mainCam, state);
             SetSourceRenderersVisible(state, true);
 
-            var rp = new RenderParams(state.SourceRuntimeMat)
+            int subMeshCount = Mathf.Max(1, state.SourceMesh.subMeshCount);
+            for (int subMesh = 0; subMesh < subMeshCount; subMesh++)
             {
-                camera = _sharedCaptureCam,
-                layer = _captureLayer >= 0 ? _captureLayer : 0,
-                worldBounds = new Bounds(state.SourceTransform.position, Vector3.one * 10f),
-                shadowCastingMode = ShadowCastingMode.Off,
-                receiveShadows = false
-            };
+                Material matToUse = state.SourceRuntimeMats[Mathf.Min(subMesh, state.SourceRuntimeMats.Length - 1)];
+                if (matToUse == null)
+                {
+                    continue;
+                }
 
-            Graphics.RenderMeshInstanced(rp, state.SourceMesh, 0, state.Matrices, instanceCount);
+                if (!matToUse.enableInstancing)
+                {
+                    matToUse.enableInstancing = true;
+                }
+
+                var rp = new RenderParams(matToUse)
+                {
+                    camera = _sharedCaptureCam,
+                    layer = _captureLayer >= 0 ? _captureLayer : 0,
+                    worldBounds = new Bounds(state.SourceTransform.position, Vector3.one * 10f),
+                    shadowCastingMode = ShadowCastingMode.Off,
+                    receiveShadows = false
+                };
+
+                Graphics.RenderMeshInstanced(rp, state.SourceMesh, subMesh, state.Matrices, instanceCount);
+            }
 
             _sharedCaptureCam.targetTexture = state.ColorRT;
             _sharedCaptureCam.Render();
@@ -510,15 +650,15 @@ namespace HoverHere.RotorBlur
 
             SetSourceRenderersVisible(state, false);
 
-            UpdateBoundBlurShaderUniforms(state, captureProj, worldToCam, activeSpreading);
+            UpdateBoundBlurShaderUniforms(state, captureProj, worldToCam, activeSpreading, activeSigma);
         }
-
 
         private void UpdateBoundBlurShaderUniforms(
             SubSystemState state,
             Matrix4x4 captureProj,
             Matrix4x4 worldToCam,
-            float activeSpreading)
+            float activeSpreading,
+            float activeSigma)
         {
             Material mat = state.BoundRuntimeMat;
 
@@ -557,20 +697,25 @@ namespace HoverHere.RotorBlur
             mat.SetMatrix(SampleMatrixInvId, sampleMatrix.inverse);
 
             mat.SetFloat(SpreadingId, activeSpreading);
-            mat.SetFloat(SigmaId, sigma);
+            mat.SetFloat(SigmaId, activeSigma);
             mat.SetFloat(TexScaleId, texScale);
         }
 
-        private void LogProjectionDebug(float activeSpreading)
+        private void LogProjectionDebug(float activeBladeSpreading, float activeHubSpreading)
         {
             var sb = new StringBuilder();
-            sb.AppendLine($"[{nameof(MainrotorBlurController)}] ProjDebug (rpm={rpm:F1}, spread={activeSpreading:F2}, sigma={sigma:F2}, texScale={texScale:F2}, bypassDepth={bypassDepthTexture}, preBiasInv={usePreBiasInverseForTest}):");
-            AppendSubSystemProjDebug(sb, _blade);
-            AppendSubSystemProjDebug(sb, _hub);
+            sb.AppendLine($"[{nameof(MainrotorBlurController)}] ProjDebug (rpm={rpm:F1}, bladeSpread={activeBladeSpreading:F2}, hubSpread={activeHubSpreading:F2}, bladeSigma={bladeSigma:F2}, hubSigma={hubSigma:F2}, texScale={texScale:F2}, bypassDepth={bypassDepthTexture}):");
+            AppendSubSystemProjDebug(sb, _blade, bladeCount, bladeSpreadSamples, bladeSpreadDeg);
+            AppendSubSystemProjDebug(sb, _hub, hubCount, hubSpreadSamples, hubSpreadDeg);
             Debug.Log(sb.ToString().TrimEnd(), this);
         }
 
-        private static void AppendSubSystemProjDebug(StringBuilder sb, SubSystemState state)
+        private static void AppendSubSystemProjDebug(
+            StringBuilder sb,
+            SubSystemState state,
+            int count,
+            int samples,
+            float spreadDeg)
         {
             if (state.BoundRuntimeMat == null || state.BoundRenderer == null)
             {
@@ -582,53 +727,58 @@ namespace HoverHere.RotorBlur
                 ? state.BoundRuntimeMat.GetMatrix(SampleMatrixId)
                 : Matrix4x4.zero;
 
+            int subMeshes = state.SourceMesh != null ? state.SourceMesh.subMeshCount : 0;
+            int matSlots = state.SourceRuntimeMats != null ? state.SourceRuntimeMats.Length : 0;
+
             sb.AppendLine(
-                $"  - {state.Label}: boundPos={state.BoundTransform.position}, boundRot={state.BoundTransform.eulerAngles}, " +
-                $"srcPos={state.SourceTransform.position}, srcRot={state.SourceTransform.eulerAngles}, det={m.determinant:E2}"
+                $"  - {state.Label}: count={count}, samples={samples}, spreadDeg={spreadDeg:F1}, " +
+                $"subMeshes={subMeshes}, mats={matSlots}, det={m.determinant:E2}"
             );
         }
 
-        private int BuildInstanceMatrices(SubSystemState state, bool isBlade)
+        private int BuildInstanceMatrices(
+            SubSystemState state,
+            int count,
+            int samples,
+            float spreadDeg,
+            bool applyBladePitchAndCone)
         {
             Transform origin = state.SourceTransform;
             Quaternion diskTilt = Quaternion.Euler(-flap_B_deg, 0f, flap_A_deg);
 
-            if (!isBlade)
-            {
-                if (state.Matrices.Length < 1)
-                {
-                    state.Matrices = new Matrix4x4[1];
-                }
-
-                Quaternion hubRot = origin.rotation * diskTilt * Quaternion.Euler(0f, _rotorPhaseDeg, 0f);
-                state.Matrices[0] = Matrix4x4.TRS(origin.position, hubRot, origin.lossyScale);
-                return 1;
-            }
-
-            int blades = Mathf.Max(1, bladeCount);
-            int samples = Mathf.Max(1, bladeSpreadSamples);
-            int total = Mathf.Min(blades * samples, 1023);
+            int elements = Mathf.Max(1, count);
+            int sampleCount = Mathf.Max(1, samples);
+            int total = Mathf.Min(elements * sampleCount, 1023);
 
             if (state.Matrices.Length < total)
             {
                 state.Matrices = new Matrix4x4[total];
             }
 
-            float stepPerBlade = 360f / blades;
+            float stepPerElement = 360f / elements;
             int idx = 0;
 
-            for (int b = 0; b < blades && idx < total; b++)
+            for (int b = 0; b < elements && idx < total; b++)
             {
-                float baseAzimuth = _rotorPhaseDeg + b * stepPerBlade;
-                for (int s = 0; s < samples && idx < total; s++)
+                float baseAzimuth = _rotorPhaseDeg + b * stepPerElement;
+                for (int s = 0; s < sampleCount && idx < total; s++)
                 {
-                    float frac = samples == 1 ? 0.5f : (s / (float)(samples - 1)) - 0.5f;
-                    float azimuth = baseAzimuth + frac * bladeSpreadDeg;
+                    float frac = sampleCount == 1 ? 0f : (s / (float)(sampleCount - 1)) - 0.5f;
+                    float azimuth = baseAzimuth + frac * spreadDeg;
 
                     Quaternion azRot = Quaternion.Euler(0f, azimuth, 0f);
-                    Quaternion coneRot = Quaternion.Euler(0f, 0f, cone_angle_deg);
-                    Quaternion pitchRot = Quaternion.Euler(-blade_angle_deg, 0f, 0f);
-                    Quaternion rot = origin.rotation * diskTilt * azRot * coneRot * pitchRot;
+                    Quaternion rot;
+
+                    if (applyBladePitchAndCone)
+                    {
+                        Quaternion coneRot = Quaternion.Euler(0f, 0f, cone_angle_deg);
+                        Quaternion pitchRot = Quaternion.Euler(-blade_angle_deg, 0f, 0f);
+                        rot = origin.rotation * diskTilt * azRot * coneRot * pitchRot;
+                    }
+                    else
+                    {
+                        rot = origin.rotation * diskTilt * azRot;
+                    }
 
                     state.Matrices[idx++] = Matrix4x4.TRS(origin.position, rot, origin.lossyScale);
                 }
@@ -723,9 +873,11 @@ namespace HoverHere.RotorBlur
             _runtimeBladeBoundMesh.RecalculateBounds();
         }
 
-
-
-        private static Material ConvertSourceMaterialForTransparency(Material original, string runtimeName, bool enableInstancing)
+        private static Material ConvertSourceMaterialForTransparency(
+            Material original,
+            string runtimeName,
+            bool enableInstancing,
+            MaterialOverrideConfig config)
         {
             Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
             Shader fallback = urpLit != null ? urpLit : Shader.Find("Sprites/Default");
@@ -749,33 +901,6 @@ namespace HoverHere.RotorBlur
                 {
                     mat.SetTexture(BaseMapId, tex);
                 }
-
-                Color col = Color.white;
-                if (original.HasProperty("_BaseColor"))
-                    col = original.GetColor("_BaseColor");
-                else if (original.HasProperty("_Color"))
-                    col = original.GetColor("_Color");
-                else if (original.HasProperty("baseColorFactor"))
-                    col = original.GetColor("baseColorFactor");
-
-                if (mat.HasProperty(BaseColorId))
-                {
-                    mat.SetColor(BaseColorId, col);
-                }
-
-                if (original.HasProperty("_Smoothness") && mat.HasProperty(SmoothnessId))
-                {
-                    mat.SetFloat(SmoothnessId, original.GetFloat("_Smoothness"));
-                }
-                else if (original.HasProperty("_Glossiness") && mat.HasProperty(SmoothnessId))
-                {
-                    mat.SetFloat(SmoothnessId, original.GetFloat("_Glossiness"));
-                }
-
-                if (original.HasProperty("_Metallic") && mat.HasProperty(MetallicId))
-                {
-                    mat.SetFloat(MetallicId, original.GetFloat("_Metallic"));
-                }
             }
 
             if (mat.HasProperty(SurfaceId)) mat.SetFloat(SurfaceId, 1f);
@@ -792,25 +917,121 @@ namespace HoverHere.RotorBlur
                 mat.enableInstancing = true;
             }
 
+            ApplyMaterialOverrideConfig(mat, original, config);
             return mat;
         }
 
-        private void ApplyTransparencies()
+        private static void ApplyMaterialOverrideConfig(Material mat, Material original, MaterialOverrideConfig config)
         {
-            SetMaterialAlpha(_blade.SourceRuntimeMat, Mathf.Clamp01(1f - bladeTransparency));
-            SetMaterialAlpha(_hub.SourceRuntimeMat, Mathf.Clamp01(1f - hubTransparency));
-        }
-
-        private static void SetMaterialAlpha(Material mat, float alpha)
-        {
-            if (mat == null || !mat.HasProperty(BaseColorId))
+            if (mat == null)
             {
                 return;
             }
 
-            Color c = mat.GetColor(BaseColorId);
-            c.a = alpha;
-            mat.SetColor(BaseColorId, c);
+            if (mat.HasProperty(BaseColorId))
+            {
+                Color col;
+                if (config.OverrideBaseColor)
+                {
+                    col = config.BaseColor;
+                }
+                else if (original != null && original.HasProperty("_BaseColor"))
+                {
+                    col = original.GetColor("_BaseColor");
+                }
+                else if (original != null && original.HasProperty("_Color"))
+                {
+                    col = original.GetColor("_Color");
+                }
+                else if (original != null && original.HasProperty("baseColorFactor"))
+                {
+                    col = original.GetColor("baseColorFactor");
+                }
+                else
+                {
+                    col = Color.white;
+                }
+
+                col.a = Mathf.Clamp01(1f - config.Transparency);
+                mat.SetColor(BaseColorId, col);
+            }
+
+            if (mat.HasProperty(MetallicId))
+            {
+                float metallic = config.OverrideMetallic
+                    ? config.Metallic
+                    : (original != null && original.HasProperty("_Metallic") ? original.GetFloat("_Metallic") : 0f);
+                mat.SetFloat(MetallicId, Mathf.Clamp01(metallic));
+            }
+
+            if (mat.HasProperty(SmoothnessId))
+            {
+                float smoothness;
+                if (config.OverrideSmoothness)
+                {
+                    smoothness = config.Smoothness;
+                }
+                else if (original != null && original.HasProperty("_Smoothness"))
+                {
+                    smoothness = original.GetFloat("_Smoothness");
+                }
+                else if (original != null && original.HasProperty("_Glossiness"))
+                {
+                    smoothness = original.GetFloat("_Glossiness");
+                }
+                else
+                {
+                    smoothness = 0.5f;
+                }
+
+                mat.SetFloat(SmoothnessId, Mathf.Clamp01(smoothness));
+            }
+
+            if (mat.HasProperty(SpecularHighlightsId))
+            {
+                mat.SetFloat(SpecularHighlightsId, config.SpecularHighlights ? 1f : 0f);
+            }
+            if (config.SpecularHighlights)
+            {
+                mat.DisableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            }
+            else
+            {
+                mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            }
+
+            if (mat.HasProperty(EnvironmentReflectionsId))
+            {
+                mat.SetFloat(EnvironmentReflectionsId, config.EnvironmentReflections ? 1f : 0f);
+            }
+            if (config.EnvironmentReflections)
+            {
+                mat.DisableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            }
+            else
+            {
+                mat.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            }
+        }
+
+        private void ApplyMaterialSettings()
+        {
+            ApplyToMaterialArray(_blade.SourceRuntimeMats, _blade.SourceRenderer != null ? _blade.SourceRenderer.sharedMaterials : null, GetBladeMaterialConfig());
+            ApplyToMaterialArray(_hub.SourceRuntimeMats, _hub.SourceRenderer != null ? _hub.SourceRenderer.sharedMaterials : null, GetHubMaterialConfig());
+        }
+
+        private static void ApplyToMaterialArray(Material[] runtimeMats, Material[] origMats, MaterialOverrideConfig config)
+        {
+            if (runtimeMats == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < runtimeMats.Length; i++)
+            {
+                Material orig = (origMats != null && i < origMats.Length) ? origMats[i] : null;
+                ApplyMaterialOverrideConfig(runtimeMats[i], orig, config);
+            }
         }
 
         private static float CalculateSpreading(float currentRpm, int bladesCount, float dt)
@@ -914,11 +1135,19 @@ namespace HoverHere.RotorBlur
         {
             ReleaseSubSystemRenderTextures(state);
 
-            if (state.SourceRuntimeMat != null)
+            if (state.SourceRuntimeMats != null)
             {
-                Destroy(state.SourceRuntimeMat);
-                state.SourceRuntimeMat = null;
+                for (int i = 0; i < state.SourceRuntimeMats.Length; i++)
+                {
+                    if (state.SourceRuntimeMats[i] != null)
+                    {
+                        Destroy(state.SourceRuntimeMats[i]);
+                        state.SourceRuntimeMats[i] = null;
+                    }
+                }
+                state.SourceRuntimeMats = null;
             }
+
             if (state.BoundRuntimeMat != null)
             {
                 Destroy(state.BoundRuntimeMat);

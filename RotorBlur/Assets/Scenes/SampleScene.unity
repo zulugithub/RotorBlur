@@ -309,6 +309,7 @@ Transform:
   - {fileID: 1258641022}
   - {fileID: 661781397}
   - {fileID: 1353546343}
+  - {fileID: 1370379976}
   m_Father: {fileID: 1784878696}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &119971518
@@ -3293,8 +3294,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 963194225}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.38268343, y: 0, z: 0, w: 0.92387956}
-  m_LocalPosition: {x: 0, y: 3, z: -3}
+  m_LocalRotation: {x: 0.08486586, y: -0.9148765, z: 0.26753116, w: 0.2902168}
+  m_LocalPosition: {x: 0.93102396, y: 1.8252956, z: 1.2039626}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4501,10 +4502,10 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0.86, z: 0}
-  m_LocalScale: {x: 0.01, y: 0.16, z: 0.01}
+  m_LocalScale: {x: 0.013, y: 0.16, z: 0.013}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 119971517}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!136 &1370379977
 CapsuleCollider:
@@ -5390,30 +5391,51 @@ MonoBehaviour:
   bladeBoundSortingOrder: 0
   hubBoundSortingOrder: 1
   captureLayerName: RotorCapture
-  bladeTextureSize: 1024
-  hubTextureSize: 512
+  bladeTextureSize: 2048
+  hubTextureSize: 1024
   colorRTFormat: 2
   renderDepth: 1
   controlClipping: 0
   clippingDivisor: 1.4
   innerBoreRadius: 0.5
   deformationChangeThreshold: 0.01
-  rpm: 10
+  rpm: 1000
   flap_A_deg: 0
   flap_B_deg: 0
   cone_angle_deg: 0
   blade_angle_deg: 8
+  texScale: 1
+  automaticSpreading: 0
   bladeCount: 2
   bladeSpreadSamples: 30
   bladeSpreadDeg: 180
-  automaticSpreading: 0
-  spreading: 40
-  sigma: 0.322
-  texScale: 1
+  bladeSpreading: 40
+  bladeSigma: 0.35
+  overrideBladeBaseColor: 1
+  bladeBaseColorOverride: {r: 0.58431375, g: 0.58431375, b: 0.58431375, a: 1}
+  overrideBladeMetallic: 1
+  bladeMetallicOverride: 0.93
+  overrideBladeSmoothness: 1
+  bladeSmoothnessOverride: 0.75
+  bladeSpecularHighlights: 1
+  bladeEnvironmentReflections: 1
   bladeTransparency: 0.95
-  hubTransparency: 0.5
+  hubCount: 1
+  hubSpreadSamples: 4
+  hubSpreadDeg: 180
+  hubSpreading: 77
+  hubSigma: 0.538
+  overrideHubBaseColor: 1
+  hubBaseColorOverride: {r: 0.18867922, g: 0.18867922, b: 0.18867922, a: 1}
+  overrideHubMetallic: 1
+  hubMetallicOverride: 0.186
+  overrideHubSmoothness: 1
+  hubSmoothnessOverride: 0.663
+  hubSpecularHighlights: 1
+  hubEnvironmentReflections: 1
+  hubTransparency: 0.619
   bypassDepthTexture: 0
-  usePreBiasInverseForTest: 0
+  usePreBiasInverseForTest: 1
   logProjectionDebug: 0
   diagnosticLogIntervalSec: 2
 --- !u!1 &1793447822
@@ -6302,7 +6324,6 @@ SceneRoots:
   - {fileID: 1784878696}
   - {fileID: 286618355}
   - {fileID: 653992209}
-  - {fileID: 1370379976}
   - {fileID: 1145072071}
   - {fileID: 1793447826}
   - {fileID: 504222957}
