@@ -5,7 +5,7 @@ using UnityEngine;
 [RequireComponent(typeof(Camera))]
 public class FlyCamera : MonoBehaviour
 {
-    public float acceleration = 50; // how fast you accelerate
+    public float acceleration = 5; // how fast you accelerate
     public float accSprintMultiplier = 4; // how much faster you go when "sprinting"
     public float lookSensitivity = 1; // mouse look sensitivity
     public float dampingCoefficient = 5; // how quickly you break to a halt after you stop your input

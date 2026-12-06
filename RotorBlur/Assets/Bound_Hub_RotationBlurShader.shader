@@ -5,6 +5,9 @@ Shader "Custom/Bound_Hub_RotationBlurShader_URP"
     {
         [NoScaleOffset] _MainTex ("Color", 2D) = "white" {}
         [NoScaleOffset] _DepthTex ("Depth", 2D) = "white" {}
+        _spreading ("Spreading", Float) = 40.0
+        _sigma ("Sigma", Float) = 0.35
+        _texScale ("Tex Scale", Float) = 1.0
     }
 
     SubShader
@@ -122,7 +125,7 @@ Shader "Custom/Bound_Hub_RotationBlurShader_URP"
                         );
 
                         float2 uv = (uvp.xy / uvp.w - 0.5) * _texScale + 0.5;
-
+//return float4(saturate(uv), 0, 1);
                         float depth = SAMPLE_TEXTURE2D_LOD(
                             _DepthTex,
                             sampler_DepthTex,

@@ -8,7 +8,7 @@ public class RotorInstancesGenerator : MonoBehaviour
 
     public enum ObjectSelectionMode
     {
-        ExcludeBlade,
+        ExcludeBlade, 
         OnlyBlade,
         All
     }
@@ -30,7 +30,7 @@ public class RotorInstancesGenerator : MonoBehaviour
     }
 
 
-    private List<RotorMeshData> _rotorMeshes = new List<RotorMeshData>();
+    private List<RotorMeshData> _rotorMeshes = new List<RotorMeshData>(); 
 
     [Header("Assets")]
     //public Mesh rotorMesh;
