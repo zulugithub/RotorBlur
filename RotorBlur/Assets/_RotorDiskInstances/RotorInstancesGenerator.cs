@@ -229,11 +229,11 @@ public class RotorInstancesGenerator : MonoBehaviour
        // if (rotorMesh == null || blurMaterial == null)
        //     return;
 
-        //float rpm               = calculator.rpm             ;
-        flapADeg                = calculator.flap_A_deg      ;
-        flapBDeg                = calculator.flap_B_deg      ;
-        coneAngleDeg            = calculator.cone_angle_deg  ;
-        bladeAngleDeg           = calculator.blade_angle_deg ;
+       // //float rpm               = calculator.rpm             ;
+       // flapADeg                = calculator.flap_A_deg      ;
+       // flapBDeg                = calculator.flap_B_deg      ;
+       // coneAngleDeg            = calculator.cone_angle_deg  ;
+       // bladeAngleDeg           = calculator.blade_angle_deg ;
 
 
 

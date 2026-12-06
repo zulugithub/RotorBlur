@@ -6,6 +6,19 @@ using UnityEngine.Rendering.Universal;
 
 namespace HoverHere.RotorBlur
 {
+    public struct RotorBlurFadeParameters
+    {
+        public float BladeSpreadDeg;
+        public float BladeSpreading;
+        public float BladeSigma;
+        public float BladeTransparency;
+
+        public float HubSpreadDeg;
+        public float HubSpreading;
+        public float HubSigma;
+        public float HubTransparency;
+    }
+
     [DisallowMultipleComponent]
     public class MainrotorBlurController : MonoBehaviour
     {
@@ -54,6 +67,12 @@ namespace HoverHere.RotorBlur
         [SerializeField] private string hubName = "Mainrotor_Hub";
         [SerializeField] private string hubBoundName = "Mainrotor_Hub_Bound";
 
+        [Header("Low-RPM / Static Geometry Toggle (Optional)")]
+        [Tooltip("Optional non-blurred rotor/blade geometry shown when RPM is at/below Low-RPM Threshold.")]
+        [SerializeField] private GameObject lowRpmGeometryRoot;
+        [Tooltip("RPM threshold below which Low-RPM Geometry is shown and blur bounds are hidden.")]
+        [Min(0f)] [SerializeField] private float lowRpmGeometryThreshold = 25f;
+
         [Header("Bound Blur Material (Mat_RotorBlur)")]
         [Tooltip("Material using Custom/Bound_Hub_RotationBlurShader_URP (e.g. Mat_RotorBlur).")]
         [SerializeField] private Material boundBlurMaterial;
@@ -82,7 +101,22 @@ namespace HoverHere.RotorBlur
         public float texScale = 1.0f;
         public bool automaticSpreading = true;
 
-        [Header("Blade Capture & Blur Parameters")]
+        [Header("RPM Fade Control")]
+        [Min(0f)] public float rpmFadeStart = 50f;
+        [Min(0f)] public float rpmFadeEnd = 500f;
+
+        [Header("RPM Fade Initial Values (At/Below rpmFadeStart)")]
+        [Range(0f, 360f)] public float initialBladeSpreadDeg = 0f;
+        [Range(0f, 360f)] public float initialBladeSpreading = 0f;
+        [Range(0.01f, 2f)] public float initialBladeSigma = 0.35f;
+        [Range(0f, 1f)] public float initialBladeTransparency = 0.1f;
+
+        [Range(0f, 360f)] public float initialHubSpreadDeg = 0f;
+        [Range(0f, 360f)] public float initialHubSpreading = 0f;
+        [Range(0.01f, 2f)] public float initialHubSigma = 0.35f;
+        [Range(0f, 1f)] public float initialHubTransparency = 0.1f;
+
+        [Header("Blade Capture & Blur Parameters (Fine-Tuned Target Values)")]
         [Range(2, 12)] public int bladeCount = 2;
         [Range(1, 128)] public int bladeSpreadSamples = 12;
         [Range(0f, 360f)] public float bladeSpreadDeg = 35f;
@@ -96,12 +130,12 @@ namespace HoverHere.RotorBlur
         [Range(0f, 1f)] public float bladeMetallicOverride = 0.98f;
         public bool overrideBladeSmoothness = true;
         [Range(0f, 1f)] public float bladeSmoothnessOverride = 0.75f;
-        public bool bladeSpecularHighlights = true;
+        public bool bladeSpecularHighlights = false;
         public bool bladeEnvironmentReflections = false;
         /// <summary>0 = opaque, 1 = transparent (applied to source/instanced materials).</summary>
         [Range(0f, 1f)] public float bladeTransparency = 0f;
 
-        [Header("Hub Capture & Blur Parameters")]
+        [Header("Hub Capture & Blur Parameters (Fine-Tuned Target Values)")]
         [Range(1, 12)] public int hubCount = 1;
         [Range(1, 128)] public int hubSpreadSamples = 1;
         [Range(0f, 360f)] public float hubSpreadDeg = 0f;
@@ -115,14 +149,13 @@ namespace HoverHere.RotorBlur
         [Range(0f, 1f)] public float hubMetallicOverride = 0.98f;
         public bool overrideHubSmoothness = true;
         [Range(0f, 1f)] public float hubSmoothnessOverride = 0.75f;
-        public bool hubSpecularHighlights = true;
+        public bool hubSpecularHighlights = false;
         public bool hubEnvironmentReflections = false;
         /// <summary>0 = opaque, 1 = transparent (applied to source/instanced materials).</summary>
         [Range(0f, 1f)] public float hubTransparency = 0f;
 
         [Header("Test / Diagnostics")]
         [SerializeField] private bool bypassDepthTexture = false;
-        [SerializeField] private bool usePreBiasInverseForTest = false;
         [SerializeField] private bool logProjectionDebug = false;
         [Min(0.1f)] [SerializeField] private float diagnosticLogIntervalSec = 2.0f;
 
@@ -167,7 +200,177 @@ namespace HoverHere.RotorBlur
         private float _nextDiagLogTime;
         private bool _initialized;
 
-        private MaterialOverrideConfig GetBladeMaterialConfig() => new MaterialOverrideConfig
+        public RotorBlurFadeParameters GetTargetFadeParameters() => new RotorBlurFadeParameters
+        {
+            BladeSpreadDeg = bladeSpreadDeg,
+            BladeSpreading = bladeSpreading,
+            BladeSigma = bladeSigma,
+            BladeTransparency = bladeTransparency,
+            HubSpreadDeg = hubSpreadDeg,
+            HubSpreading = hubSpreading,
+            HubSigma = hubSigma,
+            HubTransparency = hubTransparency
+        };
+
+        public RotorBlurFadeParameters GetInitialFadeParameters() => new RotorBlurFadeParameters
+        {
+            BladeSpreadDeg = initialBladeSpreadDeg,
+            BladeSpreading = initialBladeSpreading,
+            BladeSigma = initialBladeSigma,
+            BladeTransparency = initialBladeTransparency,
+            HubSpreadDeg = initialHubSpreadDeg,
+            HubSpreading = initialHubSpreading,
+            HubSigma = initialHubSigma,
+            HubTransparency = initialHubTransparency
+        };
+
+
+
+
+
+        // ############################################################################ 
+        /// <summary>
+        /// Step-method approximates a step function with a cubic polynominal
+        /// ^ h          x1,h1   
+        /// |            +________
+        /// |           /        
+        /// |          /          
+        /// |---------+ 
+        /// |          x0,h0
+        /// 0-------------------------------------> x 
+        /// </summary>
+        /// <param name="x"></param>
+        /// <param name="x0"></param>
+        /// <param name="h0"></param>
+        /// <param name="x1"></param>
+        /// <param name="h1"></param>
+        /// <returns></returns>
+        // ############################################################################
+        public static float Step(float x, float x0, float h0, float x1, float h1)
+        {
+            // x specifies the independen variable
+            // x0 specifies the x value at which the step function begins
+            // h0 specifies the value of the function before the step
+            // x1 specifies the x value at which the step function ends
+            // h1 specifies the value of the function after the step
+            if (x <= x0)
+            {
+                return h0;
+            }
+            else
+            {
+                if (x0 < x && x < x1)
+                {
+                    float a = (x - x0) / (x1 - x0);
+                    return h0 + (h1 - h0) * a * a * (3 - (2 * a));
+                }
+                else
+                {
+                    return h1;
+                }
+            }
+        }
+        // ############################################################################
+
+
+
+
+        // ############################################################################
+        /// <summary>
+        /// Two steps-method approximates two steps function with cubic polynominal
+        /// ^ h          x1,h1    x2,(h1)
+        /// |            +-------+
+        /// |           /         \
+        /// |          /           +-------
+        /// |---------+             x3,h3
+        /// |          x0,h0       
+        /// 0-------------------------------------> x
+        /// </summary>
+        /// <param name="x"></param>
+        /// <param name="x0"></param>
+        /// <param name="h0"></param>
+        /// <param name="x1"></param>
+        /// <param name="h1"></param>
+        /// <param name="x2"></param>
+        /// <param name="x3"></param>
+        /// <param name="h3"></param>
+        /// <returns></returns>
+        // ############################################################################
+        public static float Step(float x, float x0, float h0, float x1, float h1, float x2, float x3, float h3)
+        {
+            // x specifies the independen variable
+            // x0 specifies the x value at which the first step function begins
+            // h0 specifies the value of the function before the first step
+            // x1 specifies the x value at which the first step function ends
+            // h1 specifies the value of the function after the first step 
+            // x2 specifies the x value at which the second step function begins 
+            // h2 == h1
+            // x3 specifies the x value at which the second function ends
+            // h3 specifies the value of the function after the second step 
+
+            // x0 < x1 < x2 < x3 
+            return Step(x, x0, h0, x1, h1) * Step(x, x2, 1.0f, x3, h3 / h1);
+        }
+        // ############################################################################
+
+
+
+
+
+
+
+
+
+
+
+
+
+        /// <summary>
+        /// Evaluates RPM-faded parameters from <paramref name="initialParams"/> (at/below <paramref name="rpmFadeStart"/>)
+        /// to <paramref name="targetParams"/> (at/above <paramref name="rpmFadeEnd"/>) using <c>Helper.Step</c>
+        /// and a fast-rising quarter-sine curve for transparencies ending at <c>rpmFadeEnd * transparencyEndFactor</c>.
+        /// </summary>
+        public static void EvaluateRpmFadedParameters(
+            in RotorBlurFadeParameters targetParams,
+            in RotorBlurFadeParameters initialParams,
+            float currentRpm,
+            float rpmFadeStart,
+            float rpmFadeEnd,
+            out RotorBlurFadeParameters output,
+            float transparencyEndFactor = 0.25f)
+        {
+            float absRpm = Mathf.Abs(currentRpm);
+            float blend;
+
+            if (rpmFadeEnd <= rpmFadeStart)
+            {
+                blend = absRpm >= rpmFadeEnd ? 1f : 0f;
+            }
+            else
+            {
+                blend = Mathf.Clamp01(Step(absRpm, rpmFadeStart, 0f, rpmFadeEnd, 1f)); // Helper.Step
+            }
+
+            float transparencyTargetRpm = Mathf.Max(rpmFadeStart + 0.001f, rpmFadeEnd * Mathf.Clamp(transparencyEndFactor, 0.05f, 1f));
+            float u = Mathf.Clamp01(Mathf.InverseLerp(rpmFadeStart, transparencyTargetRpm, absRpm));
+            // Fast initial rise from 0 to 1 over [0, pi/2]
+            float transparencyBlend = Mathf.Sin(u * Mathf.PI * 0.5f);
+
+            output = new RotorBlurFadeParameters
+            {
+                BladeSpreadDeg = Mathf.Lerp(initialParams.BladeSpreadDeg, targetParams.BladeSpreadDeg, blend),
+                BladeSpreading = Mathf.Lerp(initialParams.BladeSpreading, targetParams.BladeSpreading, blend),
+                BladeSigma = Mathf.Lerp(initialParams.BladeSigma, targetParams.BladeSigma, blend),
+                BladeTransparency = Mathf.Lerp(initialParams.BladeTransparency, targetParams.BladeTransparency, transparencyBlend),
+                HubSpreadDeg = Mathf.Lerp(initialParams.HubSpreadDeg, targetParams.HubSpreadDeg, blend),
+                HubSpreading = Mathf.Lerp(initialParams.HubSpreading, targetParams.HubSpreading, blend),
+                HubSigma = Mathf.Lerp(initialParams.HubSigma, targetParams.HubSigma, blend),
+                HubTransparency = Mathf.Lerp(initialParams.HubTransparency, targetParams.HubTransparency, transparencyBlend)
+            };
+        }
+
+
+        private MaterialOverrideConfig GetBladeMaterialConfig(float effectiveTransparency) => new MaterialOverrideConfig
         {
             OverrideBaseColor = overrideBladeBaseColor,
             BaseColor = bladeBaseColorOverride,
@@ -177,10 +380,10 @@ namespace HoverHere.RotorBlur
             Smoothness = bladeSmoothnessOverride,
             SpecularHighlights = bladeSpecularHighlights,
             EnvironmentReflections = bladeEnvironmentReflections,
-            Transparency = bladeTransparency
+            Transparency = effectiveTransparency
         };
 
-        private MaterialOverrideConfig GetHubMaterialConfig() => new MaterialOverrideConfig
+        private MaterialOverrideConfig GetHubMaterialConfig(float effectiveTransparency) => new MaterialOverrideConfig
         {
             OverrideBaseColor = overrideHubBaseColor,
             BaseColor = hubBaseColorOverride,
@@ -190,7 +393,7 @@ namespace HoverHere.RotorBlur
             Smoothness = hubSmoothnessOverride,
             SpecularHighlights = hubSpecularHighlights,
             EnvironmentReflections = hubEnvironmentReflections,
-            Transparency = hubTransparency
+            Transparency = effectiveTransparency
         };
 
         private void Awake()
@@ -217,6 +420,7 @@ namespace HoverHere.RotorBlur
             _activeControllers.Remove(this);
             SetSourceRenderersVisible(_blade, true);
             SetSourceRenderersVisible(_hub, true);
+            SetLowRpmGeometryActive(true);
 
             if (_activeControllers.Count == 0 && _sharedCaptureCam != null)
             {
@@ -276,7 +480,11 @@ namespace HoverHere.RotorBlur
 
             EnsureSharedCaptureCamera();
 
-            int bladeCapacity = Mathf.Max(1, bladeCount * Mathf.Max(1, bladeSpreadSamples));
+            RotorBlurFadeParameters targetParams = GetTargetFadeParameters();
+            RotorBlurFadeParameters initialParams = GetInitialFadeParameters();
+            EvaluateRpmFadedParameters(targetParams, initialParams, rpm, rpmFadeStart, rpmFadeEnd, out RotorBlurFadeParameters activeParams);
+ 
+             int bladeCapacity = Mathf.Max(1, bladeCount * Mathf.Max(1, bladeSpreadSamples));
             int hubCapacity = Mathf.Max(1, hubCount * Mathf.Max(1, hubSpreadSamples));
 
             bool bladeOk = SetupSubSystem(
@@ -287,7 +495,7 @@ namespace HoverHere.RotorBlur
                 bladeTextureSize,
                 bladeBoundSortingOrder,
                 bladeCapacity,
-                GetBladeMaterialConfig()
+                GetBladeMaterialConfig(activeParams.BladeTransparency)
             );
 
             bool hubOk = SetupSubSystem(
@@ -298,7 +506,7 @@ namespace HoverHere.RotorBlur
                 hubTextureSize,
                 hubBoundSortingOrder,
                 hubCapacity,
-                GetHubMaterialConfig()
+                GetHubMaterialConfig(activeParams.HubTransparency)
             );
 
             LogFoundObjects(helicoptersAvailable, heliTransform, blurRoot);
@@ -310,7 +518,8 @@ namespace HoverHere.RotorBlur
 
             CacheBladeBoundDeformationData();
             DeformBladeBound(cone_angle_deg, blade_angle_deg, flap_A_deg, flap_B_deg, force: true);
-            ApplyMaterialSettings();
+            ApplyMaterialSettings(activeParams.BladeTransparency, activeParams.HubTransparency);
+            UpdateLowRpmVisibility(activeParams);
 
             SetSourceRenderersVisible(_blade, false);
             SetSourceRenderersVisible(_hub, false);
@@ -496,25 +705,32 @@ namespace HoverHere.RotorBlur
             float dt = Time.deltaTime;
             _rotorPhaseDeg = Mathf.Repeat(_rotorPhaseDeg + rpm * 6f * dt, 360f);
 
+            RotorBlurFadeParameters targetParams = GetTargetFadeParameters();
+            RotorBlurFadeParameters activeParams;
+            RotorBlurFadeParameters initialParams = GetInitialFadeParameters();
+            EvaluateRpmFadedParameters(targetParams, initialParams, rpm, rpmFadeStart, rpmFadeEnd, out activeParams);
+    
+
             float activeBladeSpreading = automaticSpreading
                 ? CalculateSpreading(rpm, bladeCount, dt)
-                : bladeSpreading;
+                : activeParams.BladeSpreading;
 
             float activeHubSpreading = automaticSpreading
                 ? CalculateSpreading(rpm, hubCount, dt)
-                : hubSpreading;
+                : activeParams.HubSpreading;
 
             DeformBladeBound(cone_angle_deg, blade_angle_deg, flap_A_deg, flap_B_deg, force: false);
-            ApplyMaterialSettings();
+            ApplyMaterialSettings(activeParams.BladeTransparency, activeParams.HubTransparency);
+            UpdateLowRpmVisibility(activeParams);
 
             RenderSubSystem(
                 _hub,
                 mainCam,
                 activeHubSpreading,
-                hubSigma,
+                activeParams.HubSigma,
                 hubCount,
                 hubSpreadSamples,
-                hubSpreadDeg,
+                activeParams.HubSpreadDeg,
                 applyBladePitchAndCone: false
             );
 
@@ -522,17 +738,43 @@ namespace HoverHere.RotorBlur
                 _blade,
                 mainCam,
                 activeBladeSpreading,
-                bladeSigma,
+                activeParams.BladeSigma,
                 bladeCount,
                 bladeSpreadSamples,
-                bladeSpreadDeg,
+                activeParams.BladeSpreadDeg,
                 applyBladePitchAndCone: true
             );
 
             if (logProjectionDebug && Time.unscaledTime >= _nextDiagLogTime)
             {
                 _nextDiagLogTime = Time.unscaledTime + diagnosticLogIntervalSec;
-                LogProjectionDebug(activeBladeSpreading, activeHubSpreading);
+                LogProjectionDebug(activeBladeSpreading, activeHubSpreading, activeParams);
+            }
+        }
+
+        private void UpdateLowRpmVisibility(in RotorBlurFadeParameters activeParams)
+        {
+            bool isLowRpm = Mathf.Abs(rpm) <= lowRpmGeometryThreshold;
+            SetLowRpmGeometryActive(isLowRpm);
+
+            if (_blade.BoundRenderer != null)
+            {
+                //_blade.BoundRenderer.enabled = !isLowRpm && activeParams.BladeTransparency < 0.999f; // hide objects below x rpm
+                _blade.BoundRenderer.enabled = activeParams.BladeTransparency < 0.999f;
+            }
+
+            if (_hub.BoundRenderer != null)
+            {
+                //_hub.BoundRenderer.enabled = !isLowRpm && activeParams.HubTransparency < 0.999f; // hide objects below x rpm
+                _hub.BoundRenderer.enabled =  activeParams.HubTransparency < 0.999f;
+            }
+        }
+
+        private void SetLowRpmGeometryActive(bool active)
+        {
+            if (lowRpmGeometryRoot != null && lowRpmGeometryRoot.activeSelf != active)
+            {
+                lowRpmGeometryRoot.SetActive(active);
             }
         }
 
@@ -595,7 +837,8 @@ namespace HoverHere.RotorBlur
             bool applyBladePitchAndCone)
         {
             if (_sharedCaptureCam == null || state.ColorRT == null || state.SourceMesh == null ||
-                state.SourceRuntimeMats == null || state.SourceRuntimeMats.Length == 0)
+                state.SourceRuntimeMats == null || state.SourceRuntimeMats.Length == 0 ||
+                (state.BoundRenderer != null && !state.BoundRenderer.enabled))
             {
                 return;
             }
@@ -701,12 +944,15 @@ namespace HoverHere.RotorBlur
             mat.SetFloat(TexScaleId, texScale);
         }
 
-        private void LogProjectionDebug(float activeBladeSpreading, float activeHubSpreading)
+        private void LogProjectionDebug(
+            float activeBladeSpreading,
+            float activeHubSpreading,
+            in RotorBlurFadeParameters activeParams)
         {
             var sb = new StringBuilder();
-            sb.AppendLine($"[{nameof(MainrotorBlurController)}] ProjDebug (rpm={rpm:F1}, bladeSpread={activeBladeSpreading:F2}, hubSpread={activeHubSpreading:F2}, bladeSigma={bladeSigma:F2}, hubSigma={hubSigma:F2}, texScale={texScale:F2}, bypassDepth={bypassDepthTexture}):");
-            AppendSubSystemProjDebug(sb, _blade, bladeCount, bladeSpreadSamples, bladeSpreadDeg);
-            AppendSubSystemProjDebug(sb, _hub, hubCount, hubSpreadSamples, hubSpreadDeg);
+            sb.AppendLine($"[{nameof(MainrotorBlurController)}] ProjDebug (rpm={rpm:F1}, bladeSpread={activeBladeSpreading:F2}, hubSpread={activeHubSpreading:F2}, bladeSigma={activeParams.BladeSigma:F2}, hubSigma={activeParams.HubSigma:F2}, bladeTransp={activeParams.BladeTransparency:F2}, hubTransp={activeParams.HubTransparency:F2}, texScale={texScale:F2}, bypassDepth={bypassDepthTexture}):");
+            AppendSubSystemProjDebug(sb, _blade, bladeCount, bladeSpreadSamples, activeParams.BladeSpreadDeg);
+            AppendSubSystemProjDebug(sb, _hub, hubCount, hubSpreadSamples, activeParams.HubSpreadDeg);
             Debug.Log(sb.ToString().TrimEnd(), this);
         }
 
@@ -1014,10 +1260,18 @@ namespace HoverHere.RotorBlur
             }
         }
 
-        private void ApplyMaterialSettings()
+        private void ApplyMaterialSettings(float effectiveBladeTransparency, float effectiveHubTransparency)
         {
-            ApplyToMaterialArray(_blade.SourceRuntimeMats, _blade.SourceRenderer != null ? _blade.SourceRenderer.sharedMaterials : null, GetBladeMaterialConfig());
-            ApplyToMaterialArray(_hub.SourceRuntimeMats, _hub.SourceRenderer != null ? _hub.SourceRenderer.sharedMaterials : null, GetHubMaterialConfig());
+            ApplyToMaterialArray(
+                _blade.SourceRuntimeMats,
+                _blade.SourceRenderer != null ? _blade.SourceRenderer.sharedMaterials : null,
+                GetBladeMaterialConfig(effectiveBladeTransparency)
+            );
+            ApplyToMaterialArray(
+                _hub.SourceRuntimeMats,
+                _hub.SourceRenderer != null ? _hub.SourceRenderer.sharedMaterials : null,
+                GetHubMaterialConfig(effectiveHubTransparency)
+            );
         }
 
         private static void ApplyToMaterialArray(Material[] runtimeMats, Material[] origMats, MaterialOverrideConfig config)

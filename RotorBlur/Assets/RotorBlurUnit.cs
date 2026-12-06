@@ -132,11 +132,11 @@ public class RotorBlurUnit : MonoBehaviour
 
         if (calculator == null) return;
 
-        float rpm             = calculator.rpm             ;
-        float flap_A_deg      = calculator.flap_A_deg      ;
-        float flap_B_deg      = calculator.flap_B_deg      ;
-        float cone_angle_deg  = calculator.cone_angle_deg  ;
-        float blade_angle_deg = calculator.blade_angle_deg ;
+        //float rpm             = calculator.rpm             ;
+        //float flap_A_deg      = calculator.flap_A_deg      ;
+        //float flap_B_deg      = calculator.flap_B_deg      ;
+        //float cone_angle_deg  = calculator.cone_angle_deg  ;
+        //float blade_angle_deg = calculator.blade_angle_deg ;
 
 
         // 1. Use the main camera's viewpoint so projection follows its position and rotation.

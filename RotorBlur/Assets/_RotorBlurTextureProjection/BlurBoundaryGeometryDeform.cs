@@ -54,12 +54,18 @@ public class BlurBoundaryGeometryDeform : MonoBehaviour
     {
         if (calculator == null) return;
 
-        float rpm             = calculator.rpm             ;
-        float flap_A_deg      = calculator.flap_A_deg      ;
-        float flap_B_deg      = calculator.flap_B_deg      ;
-        float cone_angle_deg  = calculator.cone_angle_deg  ;
-        float blade_angle_deg = calculator.blade_angle_deg ;
-  
+        //float rpm             = calculator.rpm             ;
+        //float flap_A_deg      = calculator.flap_A_deg      ;
+        //float flap_B_deg      = calculator.flap_B_deg      ;
+        //float cone_angle_deg  = calculator.cone_angle_deg  ;
+        //float blade_angle_deg = calculator.blade_angle_deg ;
+        float rpm             = 0 ;
+        float flap_A_deg      = 0 ;
+        float flap_B_deg      = 0 ;
+        float cone_angle_deg  = 0 ;
+        float blade_angle_deg = 0 ;
+
+
         // Update only if either value changed by more than your custom threshold
         // (float.IsNaN ensures it always runs on the very first frame)
         if (float.IsNaN(_last_current_cone_angle_deg) ||
