@@ -26,21 +26,29 @@ In addition to the projected “render texture” bound pass, instancing of the 
 
 ## Setup & Scene Hierarchy
 
+> **⚠️ IMPORTANT — Player Build Transparency Fix (Shader Stripping):**
+> In standalone / XR player builds, Unity strips the transparent `Universal Render Pipeline/Lit` shader variants at build time unless a **Transparent** `Universal Render Pipeline/Lit` material (with GPU Instancing enabled) is referenced in the build. Without it, the runtime-converted rotor and hub materials render **opaque** in compiled builds even though they look correct in the Unity Editor.
+>
+> **How to fix:**
+> - Keep the included **`Mat_RotorSource`** material (`Universal Render Pipeline/Lit`, **Surface Type = Transparent**, **Blend = Alpha**, **Enable GPU Instancing = On**, `_SURFACE_TYPE_TRANSPARENT` enabled) referenced in your build (e.g., assigned to a serialized material slot or scene/prefab reference), **or** assign a Transparent `URP/Lit` material to a renderer in the built scene.
+> - Do not leave `Mat_RotorSource` unreferenced in `Assets/`, or Unity's build pipeline will exclude it and strip the required transparent instanced shader variants.
+
 1. **Layer:** Create the `RotorCapture` layer in **Project Settings > Tags and Layers** (or set `captureLayerName` on `MainrotorBlurController`).
 2. **Hierarchy:** Under `Helicopters_Available/<HelicopterName>/Mainrotor_Blur` (or `3D_Mainrotor/Mainrotor_Blur`), provide:
    - `Mainrotor_Blade` and `Mainrotor_Blade_Bound`
    - `Mainrotor_Hub` and `Mainrotor_Hub_Bound`
 3. **Mesh Read/Write:** Enable **Read/Write** on the blade bound mesh if runtime bound deformation (`cone_angle_deg`, `blade_angle_deg`, `flap_A_deg`, `flap_B_deg`) is used.
+4. **Keep-Alive Transparent Lit Material:** Ensure `Mat_RotorSource` (configured as `Universal Render Pipeline/Lit` with **Surface Type = Transparent** and **GPU Instancing** enabled) is referenced in the build so transparent variants are not stripped.
 
 ## Blade & Hub Blur, RPM Fade, and Material Overrides
 
 - **Separate Blade & Hub Sub-Systems:** `MainrotorBlurController` manages **Blade** and **Hub** independently with their own `RenderTexture` sizes (`bladeTextureSize`, `hubTextureSize`), element counts, sample counts, spread angles, `sigma`, transparency values, and bound sorting orders, applying blade pitch and cone angles only to the blade instances.
-- **RPM Fade Curve:** `EvaluateRpmFadedParameters` blends from initial low-RPM values to target values across `rpmFadeStart` → `rpmFadeEnd` using `Helper.Step`, while `BladeTransparency` and `HubTransparency` use a fast-rising quarter-sine curve over `[rpmFadeStart, rpmFadeEnd * transparencyEndFactor]` (`transparencyEndFactor` defaults to `0.5`).
+- **RPM Fade Curve:** `EvaluateRpmFadedParameters` blends from initial low-RPM values to target values across `rpmFadeStart` → `rpmFadeEnd` using `Helper.Step`, while `BladeTransparency` and `HubTransparency` use a fast-rising quarter-sine curve over `[rpmFadeStart, rpmFadeEnd * transparencyEndFactor]` (`transparencyEndFactor` defaults to `0.25`).
 - **Material Overrides:** Source materials are converted at runtime to `Universal Render Pipeline/Lit` (transparent blending with instancing enabled) with independent **Blade** and **Hub** overrides for base color (`#959595`), metallic (`0.98`), smoothness (`0.75`), and transparency, and with specular highlights and environment reflections disabled by default.
 
-## XR Suport
+## XR Support
 
-Tested with Pimax 8K X/ PimaxClient 2.0.5.
+Tested with Pimax 8K X / PimaxClient 2.0.5.
 
 ## Direct Links
 

@@ -4580,7 +4580,7 @@ MonoBehaviour:
   bypassDepthTexture: 0
   logProjectionDebug: 0
   diagnosticLogIntervalSec: 2
-  showColorRtPreview: 1
+  showColorRtPreview: 0
 --- !u!1 &1850876160
 GameObject:
   m_ObjectHideFlags: 0

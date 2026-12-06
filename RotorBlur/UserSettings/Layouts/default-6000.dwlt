@@ -779,8 +779,12 @@ MonoBehaviour:
       m_rawData: 568105584918843458
     m_ExpandedIDs:
     - m_rawData: 0
-    - m_rawData: 568105584918842548
-    - m_rawData: 568105584918842550
+    - m_rawData: 568105584918843004
+    - m_rawData: 568105584918843006
+    - m_rawData: 568105584918843008
+    - m_rawData: 568105584918843010
+    - m_rawData: 568105584918843012
+    - m_rawData: 568105584918843014
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -814,8 +818,12 @@ MonoBehaviour:
       m_rawData: 0
     m_ExpandedIDs:
     - m_rawData: 0
-    - m_rawData: 568105584918842548
-    - m_rawData: 568105584918842550
+    - m_rawData: 568105584918843004
+    - m_rawData: 568105584918843006
+    - m_rawData: 568105584918843008
+    - m_rawData: 568105584918843010
+    - m_rawData: 568105584918843012
+    - m_rawData: 568105584918843014
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1618,13 +1626,13 @@ MonoBehaviour:
   m_AudioPlay: 0
   m_DebugDrawModesUseInteractiveLightBakingData: 0
   m_Position:
-    m_Target: {x: -0.07994929, y: 0.7550918, z: 0.11588485}
+    m_Target: {x: 0.263, y: 0.296, z: 0}
     speed: 2
     m_Value: {x: -0.07994929, y: 0.7550918, z: 0.11588485}
   m_RenderMode: 0
   m_CameraMode:
-    drawMode: 1
-    name: Wireframe
+    drawMode: 2
+    name: Shaded Wireframe
     section: Shading Mode
   m_ValidateTrueMetals: 0
   m_DoValidateTrueMetals: 0
@@ -1667,11 +1675,11 @@ MonoBehaviour:
     m_gridOpacity: 0.5
     m_NearestPlaneToHandleMode: 0
   m_Rotation:
-    m_Target: {x: 0.06511059, y: -0.2852923, z: 0.019430742, w: 0.95603627}
+    m_Target: {x: -0.13831592, y: 0.66066927, z: -0.12569664, w: -0.72706485}
     speed: 2
     m_Value: {x: -0.06511059, y: 0.2852923, z: -0.019430742, w: -0.95603627}
   m_Size:
-    m_Target: 0.5303843
+    m_Target: 0.41455725
     speed: 2
     m_Value: 0.5303843
   m_Ortho:
