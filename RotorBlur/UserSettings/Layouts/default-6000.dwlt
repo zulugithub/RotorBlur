@@ -779,12 +779,12 @@ MonoBehaviour:
       m_rawData: 568105584918843458
     m_ExpandedIDs:
     - m_rawData: 0
-    - m_rawData: 568105584918843004
-    - m_rawData: 568105584918843006
-    - m_rawData: 568105584918843008
-    - m_rawData: 568105584918843010
-    - m_rawData: 568105584918843012
-    - m_rawData: 568105584918843014
+    - m_rawData: 568105584918843422
+    - m_rawData: 568105584918843424
+    - m_rawData: 568105584918843426
+    - m_rawData: 568105584918843428
+    - m_rawData: 568105584918843430
+    - m_rawData: 568105584918843432
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -818,12 +818,12 @@ MonoBehaviour:
       m_rawData: 0
     m_ExpandedIDs:
     - m_rawData: 0
-    - m_rawData: 568105584918843004
-    - m_rawData: 568105584918843006
-    - m_rawData: 568105584918843008
-    - m_rawData: 568105584918843010
-    - m_rawData: 568105584918843012
-    - m_rawData: 568105584918843014
+    - m_rawData: 568105584918843422
+    - m_rawData: 568105584918843424
+    - m_rawData: 568105584918843426
+    - m_rawData: 568105584918843428
+    - m_rawData: 568105584918843430
+    - m_rawData: 568105584918843432
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1626,9 +1626,9 @@ MonoBehaviour:
   m_AudioPlay: 0
   m_DebugDrawModesUseInteractiveLightBakingData: 0
   m_Position:
-    m_Target: {x: 0.263, y: 0.296, z: 0}
+    m_Target: {x: -0.0333105, y: 0.8609605, z: 0.03290865}
     speed: 2
-    m_Value: {x: -0.07994929, y: 0.7550918, z: 0.11588485}
+    m_Value: {x: 0.263, y: 0.296, z: 0}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 2
@@ -1675,13 +1675,13 @@ MonoBehaviour:
     m_gridOpacity: 0.5
     m_NearestPlaneToHandleMode: 0
   m_Rotation:
-    m_Target: {x: -0.13831592, y: 0.66066927, z: -0.12569664, w: -0.72706485}
+    m_Target: {x: -0.11209151, y: 0.21251616, z: -0.024552708, w: -0.9704176}
     speed: 2
-    m_Value: {x: -0.06511059, y: 0.2852923, z: -0.019430742, w: -0.95603627}
+    m_Value: {x: -0.13831592, y: 0.66066927, z: -0.12569664, w: -0.72706485}
   m_Size:
-    m_Target: 0.41455725
+    m_Target: 0.51622015
     speed: 2
-    m_Value: 0.5303843
+    m_Value: 0.41455725
   m_Ortho:
     m_Target: 1
     speed: 2

@@ -3,6 +3,9 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 namespace HoverHere.RotorBlur
 {
@@ -178,6 +181,8 @@ namespace HoverHere.RotorBlur
             public RenderTexture DepthRT;
             public int AllocatedSize;
             public Matrix4x4[] Matrices;
+
+            public int PreviewInstanceCount;
         }
 
         private static Camera _sharedCaptureCam;
@@ -192,6 +197,7 @@ namespace HoverHere.RotorBlur
         private Vector3[] _deformedBladeBoundVerts;
         private float[] _bladeEdgeWeights;
         private float _maxBladeRadialDist;
+        //private float _maxBladeAxialDist;
 
         private float _lastCone = float.NaN;
         private float _lastBladeAngle = float.NaN;
@@ -225,10 +231,6 @@ namespace HoverHere.RotorBlur
             HubSigma = initialHubSigma,
             HubTransparency = initialHubTransparency
         };
-
-
-
-
 
         // ############################################################################ 
         /// <summary>
@@ -274,9 +276,6 @@ namespace HoverHere.RotorBlur
         }
         // ############################################################################
 
-
-
-
         // ############################################################################
         /// <summary>
         /// Two steps-method approximates two steps function with cubic polynominal
@@ -315,7 +314,61 @@ namespace HoverHere.RotorBlur
         }
         // ############################################################################
 
+        #if UNITY_EDITOR
 
+        private void RenderInstancesToSceneView(SubSystemState state)
+        {
+            if (!_initialized ||
+                state.SourceMesh == null ||
+                state.SourceRuntimeMats == null ||
+                state.PreviewInstanceCount <= 0)
+                return;
+
+            foreach (SceneView sceneView in SceneView.sceneViews)
+            {
+                if (sceneView == null || sceneView.camera == null)
+                    continue;
+
+                Camera sceneCamera = sceneView.camera;
+
+                // Use the controller's layer, not RotorCapture.
+                int sceneLayer = gameObject.layer;
+
+                if ((sceneCamera.cullingMask & (1 << sceneLayer)) == 0)
+                    continue;
+
+                int subMeshCount = state.SourceMesh.subMeshCount;
+
+                for (int sub = 0; sub < subMeshCount; sub++)
+                {
+                    Material mat = state.SourceRuntimeMats[
+                        Mathf.Min(sub, state.SourceRuntimeMats.Length - 1)
+                    ];
+
+                    if (mat == null)
+                        continue;
+
+                    var rp = new RenderParams(mat)
+                    {
+                        camera = sceneCamera,
+                        layer = sceneLayer,
+                        worldBounds = state.SourceRenderer.bounds,
+                        shadowCastingMode = ShadowCastingMode.Off,
+                        receiveShadows = false
+                    };
+
+                    Graphics.RenderMeshInstanced(
+                        rp,
+                        state.SourceMesh,
+                        sub,
+                        state.Matrices,
+                        state.PreviewInstanceCount
+                    );
+                }
+            }
+        }
+
+        #endif
 
         private void OnGUI()
         {
@@ -769,6 +822,12 @@ namespace HoverHere.RotorBlur
                 applyBladePitchAndCone: true
             );
 
+            #if UNITY_EDITOR
+            RenderInstancesToSceneView(_blade);
+            RenderInstancesToSceneView(_hub);
+            #endif
+
+
             if (logProjectionDebug && Time.unscaledTime >= _nextDiagLogTime)
             {
                 _nextDiagLogTime = Time.unscaledTime + diagnosticLogIntervalSec;
@@ -868,6 +927,7 @@ namespace HoverHere.RotorBlur
             }
 
             int instanceCount = BuildInstanceMatrices(state, count, spreadSamples, spreadDeg, applyBladePitchAndCone);
+            state.PreviewInstanceCount = instanceCount;
             if (instanceCount <= 0)
             {
                 return;
@@ -1041,7 +1101,7 @@ namespace HoverHere.RotorBlur
 
                     if (applyBladePitchAndCone)
                     {
-                        Quaternion coneRot = Quaternion.Euler(0f, 0f, cone_angle_deg);
+                        Quaternion coneRot = Quaternion.Euler(0f, 0f, -cone_angle_deg);
                         Quaternion pitchRot = Quaternion.Euler(-blade_angle_deg, 0f, 0f);
                         rot = origin.rotation * diskTilt * azRot * coneRot * pitchRot;
                     }
@@ -1084,6 +1144,9 @@ namespace HoverHere.RotorBlur
             _deformedBladeBoundVerts = new Vector3[count];
             _bladeEdgeWeights = new float[count];
             _maxBladeRadialDist = 0f;
+            //_maxBladeAxialDist = 0f; 
+            //float maxBladeAxialDist = 0f;
+            //float minBladeAxialDist = 0f;
 
             for (int i = 0; i < count; i++)
             {
@@ -1093,7 +1156,17 @@ namespace HoverHere.RotorBlur
                 {
                     _maxBladeRadialDist = r;
                 }
+                //if (v.y > maxBladeAxialDist)
+                //{
+                //    maxBladeAxialDist = v.y;
+                //}
+                //if (v.y < minBladeAxialDist)
+                //{
+                //    minBladeAxialDist = v.y;
+                //}
             }
+            // _maxBladeAxialDist = maxBladeAxialDist - minBladeAxialDist;
+
 
             for (int i = 0; i < count; i++)
             {
@@ -1127,13 +1200,13 @@ namespace HoverHere.RotorBlur
 
             float conicalDeformation = Mathf.Tan(coneDeg * Mathf.Deg2Rad) * _maxBladeRadialDist;
             float estimatedBladeChord = _maxBladeRadialDist * 0.1f;
-            float stretchingDeformation = 1.0f + Mathf.Abs(Mathf.Tan(bladeDeg * Mathf.Deg2Rad) * estimatedBladeChord);
+            float stretchingDeformation = Mathf.Abs(Mathf.Tan(bladeDeg * Mathf.Deg2Rad) * estimatedBladeChord) * 0.5f;
             Quaternion diskTilt = Quaternion.Euler(-flapBDeg, 0f, flapADeg);
-
+            
             for (int i = 0; i < _baseBladeBoundVerts.Length; i++)
             {
                 Vector3 vertex = _baseBladeBoundVerts[i];
-                vertex.y *= stretchingDeformation;
+                vertex.y += Mathf.Sign(vertex.y) * stretchingDeformation;
                 vertex.y += _bladeEdgeWeights[i] * conicalDeformation;
                 _deformedBladeBoundVerts[i] = diskTilt * vertex;
             }

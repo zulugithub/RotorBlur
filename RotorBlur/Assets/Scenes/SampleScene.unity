@@ -960,8 +960,8 @@ MonoBehaviour:
   m_FillRect: {fileID: 615680915}
   m_HandleRect: {fileID: 564290848}
   m_Direction: 0
-  m_MinValue: -1
-  m_MaxValue: 1
+  m_MinValue: -3
+  m_MaxValue: 3
   m_WholeNumbers: 0
   m_Value: 0
   m_OnValueChanged:
@@ -2205,6 +2205,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 119971517}
     m_Modifications:
+    - target: {fileID: -8490049879852708928, guid: edc7c6d44f99dd3449c51446b12c87d2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: -3910990755373119420, guid: edc7c6d44f99dd3449c51446b12c87d2, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
