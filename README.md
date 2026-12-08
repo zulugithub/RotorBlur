@@ -33,7 +33,7 @@ In addition to the projected “render texture” bound pass, instancing of the 
 > - Keep the included **`Mat_RotorSource`** material (`Universal Render Pipeline/Lit`, **Surface Type = Transparent**, **Blend = Alpha**, **Enable GPU Instancing = On**, `_SURFACE_TYPE_TRANSPARENT` enabled) referenced in your build (e.g., assigned to a serialized material slot or scene/prefab reference), **or** assign a Transparent `URP/Lit` material to a renderer in the built scene.
 > - Do not leave `Mat_RotorSource` unreferenced in `Assets/`, or Unity's build pipeline will exclude it and strip the required transparent instanced shader variants.
 
-1. **Layer:** Create the `RotorCapture` layer in **Project Settings > Tags and Layers** (or set `captureLayerName` on `MainrotorBlurController`).
+1. **Layer:** Create the `RotorCapture` layer in **Project Settings > Tags and Layers** (or set `captureLayerName` on `RotorBlurController`).
 2. **Hierarchy:** Under `Helicopters_Available/<HelicopterName>/Mainrotor_Blur` (or `3D_Mainrotor/Mainrotor_Blur`), provide:
    - `Mainrotor_Blade` and `Mainrotor_Blade_Bound`
    - `Mainrotor_Hub` and `Mainrotor_Hub_Bound`
@@ -42,7 +42,7 @@ In addition to the projected “render texture” bound pass, instancing of the 
 
 ## Blade & Hub Blur, RPM Fade, and Material Overrides
 
-- **Separate Blade & Hub Sub-Systems:** `MainrotorBlurController` manages **Blade** and **Hub** independently with their own `RenderTexture` sizes (`bladeTextureSize`, `hubTextureSize`), element counts, sample counts, spread angles, `sigma`, transparency values, and bound sorting orders, applying blade pitch and cone angles only to the blade instances.
+- **Separate Blade & Hub Sub-Systems:** `RotorBlurController` manages **Blade** and **Hub** independently with their own `RenderTexture` sizes (`bladeTextureSize`, `hubTextureSize`), element counts, sample counts, spread angles, `sigma`, transparency values, and bound sorting orders, applying blade pitch and cone angles only to the blade instances.
 - **RPM Fade Curve:** `EvaluateRpmFadedParameters` blends from initial low-RPM values to target values across `rpmFadeStart` → `rpmFadeEnd` using `Helper.Step`, while `BladeTransparency` and `HubTransparency` use a fast-rising quarter-sine curve over `[rpmFadeStart, rpmFadeEnd * transparencyEndFactor]` (`transparencyEndFactor` defaults to `0.25`).
 - **Material Overrides:** Source materials are converted at runtime to `Universal Render Pipeline/Lit` (transparent blending with instancing enabled) with independent **Blade** and **Hub** overrides for base color (`#959595`), metallic (`0.98`), smoothness (`0.75`), and transparency, and with specular highlights and environment reflections disabled by default.
 
@@ -56,7 +56,7 @@ Shader:
 https://github.com/zulugithub/RotorBlur/blob/main/RotorBlur/Assets/Bound_Hub_RotationBlurShader.shader
 
 C# script:
-https://github.com/zulugithub/RotorBlur/blob/main/RotorBlur/Assets/Scripting/MainrotorBlurController.cs
+https://github.com/zulugithub/RotorBlur/blob/main/RotorBlur/Assets/Scripting/RotorBlurController.cs
 
 ## Credits
 

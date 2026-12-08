@@ -1,3 +1,4 @@
+
 using HoverHere.RotorBlur;
 using TMPro;
 using UnityEngine;
@@ -5,19 +6,26 @@ using UnityEngine.UI;
 
 public class Control : MonoBehaviour
 {
+    [Header("Rotor Controllers")]
+    [SerializeField] private RotorBlurController rotor1;
+    [SerializeField] private RotorBlurController rotor2;
+
+    [Header("Second Rotor RPM")]
+    [SerializeField] private float rpmMultiplier = 1.0f;
+
+    [Header("Sliders")]
     private Slider slider_rpm;
     private Slider slider_flap_A_deg;
     private Slider slider_flap_B_deg;
     private Slider slider_cone_angle_deg;
     private Slider slider_blade_angle_deg;
 
+    [Header("Labels")]
     private TextMeshProUGUI text_rpm;
     private TextMeshProUGUI text_flap_A_deg;
     private TextMeshProUGUI text_flap_B_deg;
     private TextMeshProUGUI text_cone_angle_deg;
     private TextMeshProUGUI text_blade_angle_deg;
-
-    private MainrotorBlurController blurController;
 
     private void Awake()
     {
@@ -33,26 +41,13 @@ public class Control : MonoBehaviour
         text_cone_angle_deg    = GameObject.Find("Text_cone_angle (1)")?.GetComponent<TextMeshProUGUI>();
         text_blade_angle_deg   = GameObject.Find("Text_blade_angle (1)")?.GetComponent<TextMeshProUGUI>();
 
-        blurController = FindAnyObjectByType<MainrotorBlurController>();
-
-        SyncSlidersFromController();
+        ApplyToControllers();
         UpdateLabels();
-        ApplyToController();
     }
 
     private void Update()
     {
-        if (blurController == null)
-        {
-            blurController = FindAnyObjectByType<MainrotorBlurController>();
-        }
-
-        if (slider_rpm != null)             blurController.rpm             = slider_rpm.value;
-        if (slider_flap_A_deg != null)      blurController.flap_A_deg      = slider_flap_A_deg.value;
-        if (slider_flap_B_deg != null)      blurController.flap_B_deg      = slider_flap_B_deg.value;
-        if (slider_cone_angle_deg != null)  blurController.cone_angle_deg  = slider_cone_angle_deg.value;
-        if (slider_blade_angle_deg != null) blurController.blade_angle_deg = slider_blade_angle_deg.value;
-
+        ApplyToControllers();
         UpdateLabels();
 
         if (Input.GetKeyDown(KeyCode.Escape))
@@ -61,32 +56,43 @@ public class Control : MonoBehaviour
         }
     }
 
-    private void SyncSlidersFromController()
+    private void ApplyToControllers()
     {
-        if (blurController == null)
-        {
+        if (slider_rpm == null)
             return;
+
+        float rpm = slider_rpm.value;
+
+        // Rotor 1: Original RPM
+        if (rotor1 != null)
+        {
+            rotor1.rpm = rpm;
+
+            ApplySharedParameters(rotor1);
         }
 
-        if (slider_rpm != null)             slider_rpm.SetValueWithoutNotify(blurController.rpm);
-        if (slider_flap_A_deg != null)      slider_flap_A_deg.SetValueWithoutNotify(blurController.flap_A_deg);
-        if (slider_flap_B_deg != null)      slider_flap_B_deg.SetValueWithoutNotify(blurController.flap_B_deg);
-        if (slider_cone_angle_deg != null)  slider_cone_angle_deg.SetValueWithoutNotify(blurController.cone_angle_deg);
-        if (slider_blade_angle_deg != null) slider_blade_angle_deg.SetValueWithoutNotify(blurController.blade_angle_deg);
+        // Rotor 2: Multiplied RPM
+        if (rotor2 != null)
+        {
+            rotor2.rpm = rpm * rpmMultiplier;
+
+            ApplySharedParameters(rotor2);
+        }
     }
 
-    private void ApplyToController()
+    private void ApplySharedParameters(RotorBlurController rotor)
     {
-        if (blurController == null)
-        {
-            return;
-        }
+        if (slider_flap_A_deg != null)
+            rotor.flap_A_deg = slider_flap_A_deg.value;
 
-        if (slider_rpm != null)             blurController.rpm             = slider_rpm.value;
-        if (slider_flap_A_deg != null)      blurController.flap_A_deg      = slider_flap_A_deg.value;
-        if (slider_flap_B_deg != null)      blurController.flap_B_deg      = slider_flap_B_deg.value;
-        if (slider_cone_angle_deg != null)  blurController.cone_angle_deg  = slider_cone_angle_deg.value;
-        if (slider_blade_angle_deg != null) blurController.blade_angle_deg = slider_blade_angle_deg.value;
+        if (slider_flap_B_deg != null)
+            rotor.flap_B_deg = slider_flap_B_deg.value;
+
+        if (slider_cone_angle_deg != null)
+            rotor.cone_angle_deg = slider_cone_angle_deg.value;
+
+        if (slider_blade_angle_deg != null)
+            rotor.blade_angle_deg = slider_blade_angle_deg.value;
     }
 
     private void UpdateLabels()

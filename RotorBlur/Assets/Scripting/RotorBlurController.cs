@@ -23,7 +23,7 @@ namespace HoverHere.RotorBlur
     }
 
     [DisallowMultipleComponent]
-    public class MainrotorBlurController : MonoBehaviour
+    public class RotorBlurController : MonoBehaviour
     {
         private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
         private static readonly int DepthTexId = Shader.PropertyToID("_DepthTex");
@@ -65,10 +65,10 @@ namespace HoverHere.RotorBlur
         [SerializeField] private bool logFoundObjects = true;
 
         [Header("Mainrotor_Blur Child Names")]
-        [SerializeField] private string bladeName = "Mainrotor_Blade";
-        [SerializeField] private string bladeBoundName = "Mainrotor_Blade_Bound";
-        [SerializeField] private string hubName = "Mainrotor_Hub";
-        [SerializeField] private string hubBoundName = "Mainrotor_Hub_Bound";
+        [SerializeField] private string bladeName = "Rotor_Blade";
+        [SerializeField] private string bladeBoundName = "Rotor_Blade_Bound";
+        [SerializeField] private string hubName = "Rotor_Hub";
+        [SerializeField] private string hubBoundName = "Rotor_Hub_Bound";
 
         [Header("Low-RPM / Static Geometry Toggle (Optional)")]
         [Tooltip("Optional non-blurred rotor/blade geometry shown when RPM is at/below Low-RPM Threshold.")]
@@ -187,7 +187,7 @@ namespace HoverHere.RotorBlur
 
         private static Camera _sharedCaptureCam;
         private static int _captureLayer = -1;
-        private static readonly List<MainrotorBlurController> _activeControllers = new List<MainrotorBlurController>();
+        private static readonly List<RotorBlurController> _activeControllers = new List<RotorBlurController>();
 
         private readonly SubSystemState _blade = new SubSystemState { Label = "Blade" };
         private readonly SubSystemState _hub = new SubSystemState { Label = "Hub" };
@@ -522,7 +522,7 @@ namespace HoverHere.RotorBlur
 
             if (_captureLayer == -1)
             {
-                Debug.LogError($"[{nameof(MainrotorBlurController)}] Layer '{captureLayerName}' is missing in Project Settings.", this);
+                Debug.LogError($"[{nameof(RotorBlurController)}] Layer '{captureLayerName}' is missing in Project Settings.", this);
                 return false;
             }
 
@@ -537,21 +537,21 @@ namespace HoverHere.RotorBlur
 
             if (helicoptersAvailable == null)
             {
-                Debug.LogError($"[{nameof(MainrotorBlurController)}] 'Helicopters_Available' not found.", this);
+                Debug.LogError($"[{nameof(RotorBlurController)}] 'Helicopters_Available' not found.", this);
                 return false;
             }
 
             Transform heliTransform = helicoptersAvailable.Find(helicopterName);
             if (heliTransform == null)
             {
-                Debug.LogError($"[{nameof(MainrotorBlurController)}] Helicopter '{helicopterName}' not found.", this);
+                Debug.LogError($"[{nameof(RotorBlurController)}] Helicopter '{helicopterName}' not found.", this);
                 return false;
             }
 
             Transform blurRoot = FindBlurRoot(heliTransform, blurRootName);
             if (blurRoot == null)
             {
-                Debug.LogError($"[{nameof(MainrotorBlurController)}] '{blurRootName}' not found under '{heliTransform.name}'.", this);
+                Debug.LogError($"[{nameof(RotorBlurController)}] '{blurRootName}' not found under '{heliTransform.name}'.", this);
                 return false;
             }
 
@@ -641,7 +641,7 @@ namespace HoverHere.RotorBlur
 
             if (state.SourceTransform == null || state.BoundTransform == null)
             {
-                Debug.LogError($"[{nameof(MainrotorBlurController)}] Missing '{srcName}' or '{bndName}' under '{blurRoot.name}'.", this);
+                Debug.LogError($"[{nameof(RotorBlurController)}] Missing '{srcName}' or '{bndName}' under '{blurRoot.name}'.", this);
                 return false;
             }
 
@@ -652,7 +652,7 @@ namespace HoverHere.RotorBlur
 
             if (state.SourceMesh == null || state.BoundMesh == null || state.SourceRenderer == null || state.BoundRenderer == null)
             {
-                Debug.LogError($"[{nameof(MainrotorBlurController)}] Missing Mesh or Renderer on '{srcName}' or '{bndName}'.", this);
+                Debug.LogError($"[{nameof(RotorBlurController)}] Missing Mesh or Renderer on '{srcName}' or '{bndName}'.", this);
                 return false;
             }
 
@@ -1034,7 +1034,7 @@ namespace HoverHere.RotorBlur
             in RotorBlurFadeParameters activeParams)
         {
             var sb = new StringBuilder();
-            sb.AppendLine($"[{nameof(MainrotorBlurController)}] ProjDebug (rpm={rpm:F1}, bladeSpread={activeBladeSpreading:F2}, hubSpread={activeHubSpreading:F2}, bladeSigma={activeParams.BladeSigma:F2}, hubSigma={activeParams.HubSigma:F2}, bladeTransp={activeParams.BladeTransparency:F2}, hubTransp={activeParams.HubTransparency:F2}, texScale={texScale:F2}, bypassDepth={bypassDepthTexture}):");
+            sb.AppendLine($"[{nameof(RotorBlurController)}] ProjDebug (rpm={rpm:F1}, bladeSpread={activeBladeSpreading:F2}, hubSpread={activeHubSpreading:F2}, bladeSigma={activeParams.BladeSigma:F2}, hubSigma={activeParams.HubSigma:F2}, bladeTransp={activeParams.BladeTransparency:F2}, hubTransp={activeParams.HubTransparency:F2}, texScale={texScale:F2}, bypassDepth={bypassDepthTexture}):");
             AppendSubSystemProjDebug(sb, _blade, bladeCount, bladeSpreadSamples, activeParams.BladeSpreadDeg);
             AppendSubSystemProjDebug(sb, _hub, hubCount, hubSpreadSamples, activeParams.HubSpreadDeg);
             Debug.Log(sb.ToString().TrimEnd(), this);
@@ -1126,7 +1126,7 @@ namespace HoverHere.RotorBlur
 
             if (!_blade.BoundMesh.isReadable)
             {
-                Debug.LogWarning($"[{nameof(MainrotorBlurController)}] '{_blade.BoundMesh.name}' is not Read/Write enabled; bound deformation skipped.", this);
+                Debug.LogWarning($"[{nameof(RotorBlurController)}] '{_blade.BoundMesh.name}' is not Read/Write enabled; bound deformation skipped.", this);
                 return;
             }
 
@@ -1479,7 +1479,7 @@ namespace HoverHere.RotorBlur
             }
 
             var sb = new StringBuilder();
-            sb.AppendLine($"[{nameof(MainrotorBlurController)}] Found objects:");
+            sb.AppendLine($"[{nameof(RotorBlurController)}] Found objects:");
             sb.AppendLine($"  - Root: '{root.name}'");
             sb.AppendLine($"  - Helicopter: '{heli.name}'");
             sb.AppendLine($"  - BlurRoot: '{blurRoot.name}'");
