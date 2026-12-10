@@ -99,7 +99,8 @@ namespace HoverHere.RotorBlur
         [SerializeField] private float deformationChangeThreshold = 0.01f;
 
         [Header("Rotor Flight Parameters")]
-        [Min(0f)] public float rpm = 550f;
+        [SerializeField] public bool invertRotationDirection = false; 
+        public float rpm = 550f;
         public float flap_A_deg = 0f;
         public float flap_B_deg = 0f;
         public float cone_angle_deg = 0f;
@@ -606,25 +607,25 @@ private void LogPBRGraphProperties(Material mat)
 
 
 
-        private static void LogMaterialComparison(
-            Material original,
-            Material runtime)
-        {
-            Debug.Log(
-                $"ORIGINAL: {original.name}\n" +
-                $"Shader: {original.shader.name}\n" +
-                $"BaseColor: {original.GetColor("_BaseColor")}\n" +
-                $"BaseMap: {original.GetTexture("_BaseMap")}"
-            );
-
-            Debug.Log(
-                $"RUNTIME: {runtime.name}\n" +
-                $"Shader: {runtime.shader.name}\n" +
-                $"BaseColor: {runtime.GetColor("_BaseColor")}\n" +
-                $"BaseMap: {runtime.GetTexture("_BaseMap")}\n" +
-                $"DitherAlpha: {runtime.GetFloat("_DitherAlpha")}"
-            );
-        }
+        //private static void LogMaterialComparison(
+        //    Material original,
+        //    Material runtime)
+        //{
+        //    Debug.Log(
+        //        $"ORIGINAL: {original.name}\n" +
+        //        $"Shader: {original.shader.name}\n" +
+        //        $"BaseColor: {original.GetColor("_BaseColor")}\n" +
+        //        $"BaseMap: {original.GetTexture("_BaseMap")}"
+        //    );
+        //
+        //    Debug.Log(
+        //        $"RUNTIME: {runtime.name}\n" +
+        //        $"Shader: {runtime.shader.name}\n" +
+        //        $"BaseColor: {runtime.GetColor("_BaseColor")}\n" +
+        //        $"BaseMap: {runtime.GetTexture("_BaseMap")}\n" +
+        //        $"DitherAlpha: {runtime.GetFloat("_DitherAlpha")}"
+        //    );
+        //}
 
         private void InitializeLowRpmMaterials()
         {
@@ -662,7 +663,7 @@ private void LogPBRGraphProperties(Material mat)
                         };
 
                         CopyPBRProperties(originals[i], runtime[i]);
-LogMaterialComparison(originals[i], runtime[i]);
+                        // LogMaterialComparison(originals[i], runtime[i]);
                         runtime[i].SetFloat("_AlphaClip", 1f);
                         runtime[i].SetFloat(DitherAlphaID, 1f);
                     }
@@ -680,98 +681,7 @@ LogMaterialComparison(originals[i], runtime[i]);
                 }
             }
         }
-/*
-        private static void ConfigureLowRpmTransparentMaterial(Material mat)
-        {
-            if (mat.HasProperty(SurfaceId))
-                mat.SetFloat(SurfaceId, 1f);
 
-            if (mat.HasProperty(BlendId))
-                mat.SetFloat(BlendId, 0f);
-
-            if (mat.HasProperty(SrcBlendId))
-                mat.SetFloat(SrcBlendId, (float)BlendMode.SrcAlpha);
-
-            if (mat.HasProperty(DstBlendId))
-                mat.SetFloat(DstBlendId, (float)BlendMode.OneMinusSrcAlpha);
-
-            if (mat.HasProperty(ZWriteId))
-                mat.SetFloat(ZWriteId, 0f);
-
-            if (mat.HasProperty(AlphaClip))
-                mat.SetFloat(AlphaClip, 1f);
-
-            mat.EnableKeyword("_ALPHATEST_ON");  
-
-            mat.SetOverrideTag("RenderType", "Transparent");
-            mat.renderQueue = (int)RenderQueue.Transparent;
-
-            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-           // mat.DisableKeyword("_ALPHATEST_ON");
-            mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
-            mat.DisableKeyword("_ALPHAMODULATE_ON");
-
-            mat.SetShaderPassEnabled("DepthOnly", false);
-            mat.SetShaderPassEnabled("ShadowCaster", false);
-        }
-
-        // private void UpdateLowRpmMaterials(float transparency)
-        // {
-        //     transparency = Mathf.Clamp01(transparency);
-
-        //     foreach (LowRpmRendererState state in _lowRpmRendererStates)
-        //     {
-        //         if (state.Renderer == null)
-        //             continue;
-
-        //         // --------------------------------------------
-        //         // TRANSPARENT MODE
-        //         // --------------------------------------------
-
-        //         if (transparency > 0.0001f)
-        //         {
-        //             // Switch to runtime materials only once.
-        //             if (!state.UsingRuntimeMaterials)
-        //             {
-        //                 state.Renderer.sharedMaterials = state.RuntimeMaterials;
-        //                 state.UsingRuntimeMaterials = true;
-        //             }
-
-        //             // Update transparency of all materials.
-        //             foreach (Material mat in state.RuntimeMaterials)
-        //             {
-        //                 if (mat == null)
-        //                     continue;
-
-        //                 if (mat.HasProperty(BaseColorId))
-        //                 {
-        //                     Color color = mat.GetColor(BaseColorId);
-        //                     color.a = 1f - transparency;
-        //                     mat.SetColor(BaseColorId, color);
-        //                 }
-        //                 else if (mat.HasProperty("_Color"))
-        //                 {
-        //                     Color color = mat.GetColor("_Color");
-        //                     color.a = 1f - transparency;
-        //                     mat.SetColor("_Color", color);
-        //                 }
-        //             }
-        //         }
-        //         // --------------------------------------------
-        //         // OPAQUE MODE
-        //         // --------------------------------------------
-        //         else
-        //         {
-        //             // Restore original materials only once.
-        //             if (state.UsingRuntimeMaterials)
-        //             {
-        //                 state.Renderer.sharedMaterials = state.OriginalMaterials;
-        //                 state.UsingRuntimeMaterials = false;
-        //             }
-        //         }
-        //     }
-        // }
-*/
 
         private void UpdateLowRpmMaterials(float transparency)
         {
@@ -1173,7 +1083,8 @@ LogMaterialComparison(originals[i], runtime[i]);
             RebuildRenderTextures(_hub, hubTextureSize);
 
             float dt = Time.deltaTime;
-            _rotorPhaseDeg = Mathf.Repeat(_rotorPhaseDeg + rpm * 6f * dt, 360f);
+            float rotationDirection = invertRotationDirection ? -1f : 1f;
+            _rotorPhaseDeg = Mathf.Repeat(_rotorPhaseDeg + rpm * rotationDirection * 6f * dt, 360f );
 
             RotorBlurFadeParameters targetParams = GetTargetFadeParameters();
             RotorBlurFadeParameters activeParams;

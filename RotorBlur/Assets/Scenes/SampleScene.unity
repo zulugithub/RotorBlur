@@ -4199,6 +4199,7 @@ MonoBehaviour:
   clippingDivisor: 1.4
   innerBoreRadius: 0.5
   deformationChangeThreshold: 0.01
+  invertRotationDirection: 0
   rpm: 536
   flap_A_deg: 0
   flap_B_deg: 0
@@ -4752,6 +4753,7 @@ MonoBehaviour:
   clippingDivisor: 1.4
   innerBoreRadius: 0.5
   deformationChangeThreshold: 0.01
+  invertRotationDirection: 0
   rpm: 2532
   flap_A_deg: 0
   flap_B_deg: 0
