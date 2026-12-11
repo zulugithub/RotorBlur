@@ -106,7 +106,7 @@ namespace HoverHere.RotorBlur
         public float cone_angle_deg = 0f;
         public float blade_angle_deg = 8f;
         public float texScale = 1.0f;
-        public bool automaticSpreading = true;
+        public bool automaticSpreading = false;
 
         [Header("RPM Fade Control")]
         [Min(0f)] public float rpmFadeStart = 150f;
@@ -432,8 +432,8 @@ private void LogPBRGraphProperties(Material mat)
                         camera = sceneCamera,
                         layer = sceneLayer,
                         worldBounds = state.SourceRenderer.bounds,
-                        shadowCastingMode = ShadowCastingMode.Off,
-                        receiveShadows = false
+                        shadowCastingMode = ShadowCastingMode.On,
+                        receiveShadows = true
                     };
 
                     Graphics.RenderMeshInstanced(
@@ -1061,7 +1061,7 @@ private void LogPBRGraphProperties(Material mat)
             var urpData = camGO.GetComponent<UniversalAdditionalCameraData>() ?? camGO.AddComponent<UniversalAdditionalCameraData>();
             urpData.renderType = CameraRenderType.Base;
             urpData.renderPostProcessing = false;
-            urpData.renderShadows = false;
+            urpData.renderShadows = true;
             urpData.antialiasing = AntialiasingMode.None;
         }
 
@@ -1221,8 +1221,13 @@ private void LogPBRGraphProperties(Material mat)
         {
             _sharedCaptureCam.CopyFrom(mainCam);
             _sharedCaptureCam.enabled = false;
+            var additionalData =
+                _sharedCaptureCam.GetUniversalAdditionalCameraData();
+
+            additionalData.renderShadows = true;
             _sharedCaptureCam.targetTexture = null;
-            _sharedCaptureCam.cullingMask = _captureLayer >= 0 ? (1 << _captureLayer) : 0;
+           // _sharedCaptureCam.cullingMask = _captureLayer >= 0 ? (1 << _captureLayer) : 0;
+            _sharedCaptureCam.cullingMask = mainCam.cullingMask | (_captureLayer >= 0 ? (1 << _captureLayer) : 0);
             _sharedCaptureCam.clearFlags = CameraClearFlags.SolidColor;
             _sharedCaptureCam.backgroundColor = new Color(0f, 0f, 0f, 0f);
             _sharedCaptureCam.useOcclusionCulling = false;
@@ -1312,7 +1317,7 @@ private void LogPBRGraphProperties(Material mat)
                     layer = _captureLayer >= 0 ? _captureLayer : 0,
                     worldBounds = new Bounds(state.SourceTransform.position, Vector3.one * 10f),
                     shadowCastingMode = ShadowCastingMode.Off,
-                    receiveShadows = false
+                    receiveShadows = true 
                 };
 
                 Graphics.RenderMeshInstanced(rp, state.SourceMesh, subMesh, state.Matrices, instanceCount);
@@ -1629,9 +1634,12 @@ private void LogPBRGraphProperties(Material mat)
             mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
             mat.DisableKeyword("_ALPHAMODULATE_ON");
 
+            // Explicitly allow shadow reception
+            mat.DisableKeyword("_RECEIVE_SHADOWS_OFF");
+
             // Ensure the material is transparent
             mat.SetShaderPassEnabled("DepthOnly", false);
-            mat.SetShaderPassEnabled("ShadowCaster", false);
+            mat.SetShaderPassEnabled("ShadowCaster", true);
 
 
             if (enableInstancing)
