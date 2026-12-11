@@ -39,6 +39,11 @@ In addition to the projected “render texture” bound pass, instancing of the 
    - `Mainrotor_Hub` and `Mainrotor_Hub_Bound`
 3. **Mesh Read/Write:** Enable **Read/Write** on the blade bound mesh if runtime bound deformation (`cone_angle_deg`, `blade_angle_deg`, `flap_A_deg`, `flap_B_deg`) is used.
 4. **Keep-Alive Transparent Lit Material:** Ensure `Mat_RotorSource` (configured as `Universal Render Pipeline/Lit` with **Surface Type = Transparent** and **GPU Instancing** enabled) is referenced in the build so transparent variants are not stripped.
+5. **Capture renderer (rotor shadows):** The capture camera culls scene layers (`shadowCasterLayers`) so their shadow casters and the main light reach the shadow map, but a dedicated URP renderer keeps them out of the capture texture:
+   - Create a second **URP Universal Renderer** asset (Forward, **Transparent Receive Shadows** on) and add it to the **Renderer List** of the active URP asset.
+   - On that renderer set **Opaque Layer Mask**, **Transparent Layer Mask** and **Prepass Layer Mask** to `RotorCapture` only.
+   - Set `captureRendererIndex` on `RotorBlurController` to its index in the Renderer List (default `1`). If it is missing, a warning is logged and the rotor is captured without scene shadows.
+   - `shadowCasterLayers` must include the layer of the main directional light. Narrow it to the layers that really shadow the rotor to reduce culling and shadow-map cost.
 
 ## Blade & Hub Blur, RPM Fade, and Material Overrides
 
