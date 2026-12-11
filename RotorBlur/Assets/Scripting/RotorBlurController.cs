@@ -94,6 +94,14 @@ namespace HoverHere.RotorBlur
         [SerializeField] private bool controlClipping = true;
         [SerializeField] private float clippingDivisor = 1.4f;
 
+        [Header("Capture Shadows")]
+        [Tooltip("Rotor instances receive shadows from scene casters. Needs a dedicated URP renderer (see Capture Renderer Index).")]
+        [SerializeField] private bool receiveSceneShadows = true;
+        [Tooltip("Index in the URP asset's Renderer list of a renderer whose Opaque, Transparent and Prepass Layer Masks contain only the capture layer.")]
+        [Min(0)] [SerializeField] private int captureRendererIndex = 1;
+        [Tooltip("Layers culled by the capture camera as shadow casters. Must include the layer of the main directional light.")]
+        [SerializeField] private LayerMask shadowCasterLayers = ~0;
+
         [Header("Bound Deformation (BlurBoundaryGeometryDeform)")]
         [SerializeField] private float innerBoreRadius = 0.5f;
         [SerializeField] private float deformationChangeThreshold = 0.01f;
@@ -210,6 +218,7 @@ namespace HoverHere.RotorBlur
         private float _rotorPhaseDeg;
         private float _nextDiagLogTime;
         private bool _initialized;
+        private bool _useCaptureRenderer;
 
         private sealed class LowRpmRendererState
         {
@@ -879,6 +888,7 @@ private void LogPBRGraphProperties(Material mat)
             Transform blurRoot = transform;
 
             EnsureSharedCaptureCamera();
+            _useCaptureRenderer = ResolveCaptureRenderer();
 
             RotorBlurFadeParameters targetParams = GetTargetFadeParameters();
             RotorBlurFadeParameters initialParams = GetInitialFadeParameters();
@@ -1039,6 +1049,29 @@ private void LogPBRGraphProperties(Material mat)
                 Texture depthTex = useRealDepth ? (Texture)state.DepthRT : Texture2D.whiteTexture;
                 state.BoundRuntimeMat.SetTexture(DepthTexId, depthTex);
             }
+        }
+
+        private bool ResolveCaptureRenderer()
+        {
+            if (!receiveSceneShadows)
+            {
+                return false;
+            }
+
+            UniversalRenderPipelineAsset asset = UniversalRenderPipeline.asset;
+
+            // GetRenderer() falls back to the default renderer for an invalid index.
+            if (asset != null && asset.GetRenderer(captureRendererIndex) != asset.GetRenderer(-1))
+            {
+                return true;
+            }
+
+            Debug.LogWarning(
+                $"[{nameof(RotorBlurController)}] Capture Renderer Index {captureRendererIndex} is missing or equals the default renderer in the URP asset. " +
+                "Scene shadows on the rotor are disabled; see README 'Capture renderer (rotor shadows)'.",
+                this
+            );
+            return false;
         }
 
         private static void EnsureSharedCaptureCamera()
@@ -1224,10 +1257,11 @@ private void LogPBRGraphProperties(Material mat)
             var additionalData =
                 _sharedCaptureCam.GetUniversalAdditionalCameraData();
 
-            additionalData.renderShadows = true;
+            additionalData.renderShadows = _useCaptureRenderer;
+            additionalData.SetRenderer(_useCaptureRenderer ? captureRendererIndex : -1);
             _sharedCaptureCam.targetTexture = null;
-           // _sharedCaptureCam.cullingMask = _captureLayer >= 0 ? (1 << _captureLayer) : 0;
-            _sharedCaptureCam.cullingMask = mainCam.cullingMask | (_captureLayer >= 0 ? (1 << _captureLayer) : 0);
+            int captureMask = 1 << _captureLayer;
+            _sharedCaptureCam.cullingMask = _useCaptureRenderer ? shadowCasterLayers.value | captureMask : captureMask;
             _sharedCaptureCam.clearFlags = CameraClearFlags.SolidColor;
             _sharedCaptureCam.backgroundColor = new Color(0f, 0f, 0f, 0f);
             _sharedCaptureCam.useOcclusionCulling = false;
@@ -1317,7 +1351,7 @@ private void LogPBRGraphProperties(Material mat)
                     layer = _captureLayer >= 0 ? _captureLayer : 0,
                     worldBounds = new Bounds(state.SourceTransform.position, Vector3.one * 10f),
                     shadowCastingMode = ShadowCastingMode.Off,
-                    receiveShadows = true 
+                    receiveShadows = true
                 };
 
                 Graphics.RenderMeshInstanced(rp, state.SourceMesh, subMesh, state.Matrices, instanceCount);
@@ -1328,6 +1362,8 @@ private void LogPBRGraphProperties(Material mat)
 
             if (renderDepth && !bypassDepthTexture && state.DepthRT != null)
             {
+                // Depth needs no shadow casters.
+                _sharedCaptureCam.cullingMask = 1 << _captureLayer;
                 _sharedCaptureCam.targetTexture = state.DepthRT;
                 _sharedCaptureCam.Render();
             }
