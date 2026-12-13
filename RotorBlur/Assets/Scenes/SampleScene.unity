@@ -2328,7 +2328,7 @@ Light:
   serializedVersion: 13
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 3
+  m_Intensity: 1
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -3162,8 +3162,8 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
-  m_Antialiasing: 0
+  m_RenderPostProcessing: 1
+  m_Antialiasing: 2
   m_AntialiasingQuality: 2
   m_StopNaN: 0
   m_Dithering: 0
@@ -4198,9 +4198,11 @@ MonoBehaviour:
   - {fileID: 1815503516}
   lowRpmGeometryThreshold: 50
   lowRpmDitherMaterial: {fileID: 2100000, guid: babbbf3a3d6779b409b3ef93bf1a438b, type: 2}
-  boundBlurMaterial: {fileID: 2100000, guid: 97e05a288345c8643a15e2baa6d065a3, type: 2}
-  rotorBlurSourceMaterial: {fileID: 2100000, guid: 1b9e9af87584d804fb968708adc42ee7, type: 2}
+  boundRotorBladesBlurMaterial: {fileID: 2100000, guid: f19921ad86e935141979ff31a3705f30, type: 2}
+  sourceRotorBladesBlurMaterial: {fileID: 2100000, guid: 6a6952380d1c01e4fbf164064c16c9d8, type: 2}
   bladeBoundSortingOrder: 0
+  boundRotorHubBlurMaterial: {fileID: 2100000, guid: b5251d06ddcf45049b25995425c69bf9, type: 2}
+  sourceRotorHubBlurMaterial: {fileID: 2100000, guid: ebced5692af8da4469e5ebee8a922ee8, type: 2}
   hubBoundSortingOrder: 1
   captureLayerName: RotorCapture
   bladeTextureSize: 2048
@@ -4217,11 +4219,11 @@ MonoBehaviour:
   innerBoreRadius: 0.5
   deformationChangeThreshold: 0.01
   invertRotationDirection: 0
-  rpm: 536
+  rpm: 711
   flap_A_deg: 0
   flap_B_deg: 0
   cone_angle_deg: 0
-  blade_angle_deg: 0
+  blade_angle_deg: 6
   texScale: 1
   automaticSpreading: 0
   rpmFadeStart: 150
@@ -4229,30 +4231,40 @@ MonoBehaviour:
   initialBladeSpreadDeg: 30
   initialBladeSpreading: 30
   initialBladeSigma: 0.35
-  initialBladeTransparency: 0.9
+  initialBladeTransparency: 0.96
   initialHubSpreadDeg: 30
   initialHubSpreading: 30
   initialHubSigma: 0.35
-  initialHubTransparency: 0.9
+  initialHubTransparency: 0.96
   bladeCount: 2
-  bladeSpreadSamples: 40
-  bladeSpreadDeg: 175
-  bladeSpreading: 24
-  bladeSigma: 0.263
+  bladeSpreadSamples: 80
+  bladeSpreadDeg: 178
+  bladeSpreading: 8
+  bladeSigma: 0.5
   overrideBladeBaseColor: 1
   bladeBaseColorOverride: {r: 1, g: 1, b: 1, a: 1}
-  overrideBladeMetallic: 1
-  bladeMetallicOverride: 0.2
+  overrideBladeSpecColor: 1
+  bladeSpecColorOverride: {r: 0.13725491, g: 0.13725491, b: 0.13725491, a: 1}
+  overrideBladeSpecIntensity: 1
+  bladeSpecIntensityOverride: 2500
+  overrideBladeSpecSharpness: 1
+  bladeSpecSharpnessOverride: 25000
+  overrideBladeSpecThreshold: 1
+  bladeSpecThresholdOverride: 50
   overrideBladeSmoothness: 1
-  bladeSmoothnessOverride: 0.675
-  bladeSpecularHighlights: 1
-  bladeEnvironmentReflections: 0
-  bladeTransparency: 0.9
+  bladeSmoothnessOverride: 0.958
+  overrideBladeDiffuseStrength: 1
+  bladeDiffuseStrengthOverride: 3
+  overrideBladeAmbientStrength: 1
+  bladeAmbientStrengthOverride: 0.4
+  overrideBladeEnvReflectionIntensity: 1
+  bladeEnvReflectionIntensityOverride: 0
+  bladeTransparency: 0.92
   hubCount: 1
   hubSpreadSamples: 30
   hubSpreadDeg: 152
   hubSpreading: 9
-  hubSigma: 0.337
+  hubSigma: 0.637
   overrideHubBaseColor: 1
   hubBaseColorOverride: {r: 0.3333333, g: 0.3333333, b: 0.3333333, a: 1}
   overrideHubMetallic: 1
@@ -4261,7 +4273,7 @@ MonoBehaviour:
   hubSmoothnessOverride: 0.555
   hubSpecularHighlights: 1
   hubEnvironmentReflections: 0
-  hubTransparency: 0.838
+  hubTransparency: 0.878
   bypassDepthTexture: 0
   logProjectionDebug: 0
   diagnosticLogIntervalSec: 2
@@ -4757,9 +4769,11 @@ MonoBehaviour:
   - {fileID: 555188259}
   lowRpmGeometryThreshold: 100
   lowRpmDitherMaterial: {fileID: 2100000, guid: babbbf3a3d6779b409b3ef93bf1a438b, type: 2}
-  boundBlurMaterial: {fileID: 2100000, guid: 97e05a288345c8643a15e2baa6d065a3, type: 2}
-  rotorBlurSourceMaterial: {fileID: 2100000, guid: 1b9e9af87584d804fb968708adc42ee7, type: 2}
+  boundRotorBladesBlurMaterial: {fileID: 2100000, guid: f19921ad86e935141979ff31a3705f30, type: 2}
+  sourceRotorBladesBlurMaterial: {fileID: 2100000, guid: 6a6952380d1c01e4fbf164064c16c9d8, type: 2}
   bladeBoundSortingOrder: 0
+  boundRotorHubBlurMaterial: {fileID: 2100000, guid: b5251d06ddcf45049b25995425c69bf9, type: 2}
+  sourceRotorHubBlurMaterial: {fileID: 2100000, guid: ebced5692af8da4469e5ebee8a922ee8, type: 2}
   hubBoundSortingOrder: 1
   captureLayerName: RotorCapture
   bladeTextureSize: 2048
@@ -4788,11 +4802,11 @@ MonoBehaviour:
   initialBladeSpreadDeg: 30
   initialBladeSpreading: 30
   initialBladeSigma: 0.35
-  initialBladeTransparency: 0.9
+  initialBladeTransparency: 0.96
   initialHubSpreadDeg: 30
   initialHubSpreading: 30
   initialHubSigma: 0.35
-  initialHubTransparency: 0.9
+  initialHubTransparency: 0.96
   bladeCount: 2
   bladeSpreadSamples: 40
   bladeSpreadDeg: 175
@@ -4800,12 +4814,22 @@ MonoBehaviour:
   bladeSigma: 0.263
   overrideBladeBaseColor: 1
   bladeBaseColorOverride: {r: 0.58431375, g: 0.58431375, b: 0.58431375, a: 1}
-  overrideBladeMetallic: 1
-  bladeMetallicOverride: 0.947
+  overrideBladeSpecColor: 1
+  bladeSpecColorOverride: {r: 0.4433962, g: 0.4433962, b: 0.4433962, a: 1}
+  overrideBladeSpecIntensity: 1
+  bladeSpecIntensityOverride: 2500
+  overrideBladeSpecSharpness: 1
+  bladeSpecSharpnessOverride: 50000
+  overrideBladeSpecThreshold: 1
+  bladeSpecThresholdOverride: 50
   overrideBladeSmoothness: 1
   bladeSmoothnessOverride: 0.532
-  bladeSpecularHighlights: 1
-  bladeEnvironmentReflections: 0
+  overrideBladeDiffuseStrength: 1
+  bladeDiffuseStrengthOverride: 3
+  overrideBladeAmbientStrength: 1
+  bladeAmbientStrengthOverride: 0.4
+  overrideBladeEnvReflectionIntensity: 1
+  bladeEnvReflectionIntensityOverride: 0
   bladeTransparency: 0.95
   hubCount: 1
   hubSpreadSamples: 30

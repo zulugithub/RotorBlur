@@ -57,8 +57,8 @@
   <Project Path="UnityGLTF.ShaderGraph.csproj" />
   <Project Path="Unity.RenderPipelines.Core.Editor.Shared.csproj" />
   <Project Path="Unity.AI.Navigation.csproj" />
-  <Project Path="Unity.XR.Interaction.Toolkit.Analytics.Hooks.Editor.csproj" />
   <Project Path="Unity.Collections.CodeGen.csproj" />
+  <Project Path="Unity.XR.Interaction.Toolkit.Analytics.Hooks.Editor.csproj" />
   <Project Path="Unity.XR.Management.csproj" />
   <Project Path="UnityEditor.UI.Analytics.csproj" />
   <Project Path="Unity.PathTracing.Runtime.csproj" />
@@ -83,11 +83,13 @@
   <Project Path="Unity.XR.OpenXR.Features.RuntimeDebugger.Editor.csproj" />
   <Project Path="Unity.InternalAPIEngineBridge.RenderPipelines.Core.Editor.csproj" />
   <Project Path="Unity.InternalAPIEngineBridge.004.csproj" />
+  <Project Path="Unity.XR.OpenXR.Features.MetaHandMeshData.csproj" />
   <Project Path="UnityGLTF.Interactivity.VisualScripting.Inspector.csproj" />
   <Project Path="Unity.InputSystem.DocCodeSamples.csproj" />
   <Project Path="Unity.RenderPipelines.Universal.Shaders.csproj" />
   <Project Path="UnityGltf.RenderPipelines.csproj" />
   <Project Path="Unity.InternalAPIEditorBridge.ShaderGraph.Editor.csproj" />
+  <Project Path="Unity.XR.OpenXR.Features.MetaHandMeshData.Editor.csproj" />
   <Project Path="Unity.XR.OpenXR.TestTooling.csproj" />
   <Project Path="UnityGLTF.Interactivity.VisualScripting.ExportPlugin.csproj" />
   <Project Path="Unity.XR.OpenXR.Features.ConformanceAutomation.csproj" />
@@ -139,6 +141,7 @@
   <Project Path="UnityEngine.SpatialTracking.Player.csproj" />
   <Project Path="UnityEngine.XR.LegacyInputHelpers.Player.csproj" />
   <Project Path="Unity.InternalAPIEngineBridge.004.Player.csproj" />
+  <Project Path="Unity.XR.OpenXR.Features.MetaHandMeshData.Player.csproj" />
   <Project Path="Unity.RenderPipelines.Universal.Shaders.Player.csproj" />
   <Project Path="UnityGltf.RenderPipelines.Player.csproj" />
   <Project Path="Unity.XR.OpenXR.TestTooling.Player.csproj" />
