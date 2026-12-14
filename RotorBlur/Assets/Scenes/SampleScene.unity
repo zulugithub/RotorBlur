@@ -4218,13 +4218,12 @@ MonoBehaviour:
     m_Bits: 1
   innerBoreRadius: 0.5
   deformationChangeThreshold: 0.01
-  invertRotationDirection: 0
+  rotor_rotation_angle_phi: 0
   rpm: 711
   flap_A_deg: 0
   flap_B_deg: 0
   cone_angle_deg: 0
   blade_angle_deg: 6
-  texScale: 1
   automaticSpreading: 0
   rpmFadeStart: 150
   rpmFadeEnd: 500
@@ -4789,13 +4788,12 @@ MonoBehaviour:
     m_Bits: 1
   innerBoreRadius: 0.5
   deformationChangeThreshold: 0.01
-  invertRotationDirection: 1
+  rotor_rotation_angle_phi: 0
   rpm: 2532
   flap_A_deg: 0
   flap_B_deg: 0
   cone_angle_deg: 0
   blade_angle_deg: 6
-  texScale: 1
   automaticSpreading: 0
   rpmFadeStart: 150
   rpmFadeEnd: 500
@@ -4981,7 +4979,7 @@ GameObject:
   - component: {fileID: 1396324891}
   - component: {fileID: 1396324890}
   m_Layer: 0
-  m_Name: Sphere
+  m_Name: Sphere_Shadow_Test
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

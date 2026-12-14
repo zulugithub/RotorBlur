@@ -778,6 +778,33 @@ namespace HoverHere.RotorBlur
             Transparency = effectiveTransparency
         };
 
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            // automatically assign materials
+            if (lowRpmDitherMaterial == null)
+            {
+                lowRpmDitherMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/RotorBlur/Mat_PBRGraphDither.mat");
+            }
+            if (boundRotorBladesBlurMaterial == null)
+            {
+                boundRotorBladesBlurMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/RotorBlur/Mat_Rotor_Blades_Blur_Bound.mat");
+            }
+            if (sourceRotorBladesBlurMaterial == null)
+            {
+                sourceRotorBladesBlurMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/RotorBlur/Mat_Rotor_Blades_Blur_Source.mat");
+            }
+            if (boundRotorHubBlurMaterial == null)
+            {
+                boundRotorHubBlurMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/RotorBlur/Mat_Rotor_Hub_Blur_Bound.mat");
+            }
+            if (sourceRotorHubBlurMaterial == null)
+            {
+                sourceRotorHubBlurMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/RotorBlur/Mat_Rotor_Hub_Blur_Source.mat");
+            }
+        }
+#endif
+
         private void Awake()
         {
             Initialize();
