@@ -176,7 +176,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Toggle XR mode with "X"
+  m_text: Toggle XR mode with "V"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -414,7 +414,7 @@ GameObject:
   m_Component:
   - component: {fileID: 119971517}
   m_Layer: 0
-  m_Name: Logo600SE_V3
+  m_Name: AH56_Cheyenne
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2850,9 +2850,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 8771091787928289351, guid: edc7c6d44f99dd3449c51446b12c87d2, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1129483275}
-    - targetCorrespondingSourceObject: {fileID: 8771091787928289351, guid: edc7c6d44f99dd3449c51446b12c87d2, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1129483276}
   m_SourcePrefab: {fileID: -4161369568681901532, guid: edc7c6d44f99dd3449c51446b12c87d2, type: 3}
 --- !u!1 &841667503
@@ -3022,7 +3019,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d8369961c4f033e40939315de27f7b28, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  helicopter_name: Logo600SE_V3
+  helicopter_name: AH56_Cheyenne
   lowRpmObjects_mainrotor:
   - {fileID: 1908273569}
   - {fileID: 471825600}
@@ -4164,18 +4161,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -3910990755373119420, guid: edc7c6d44f99dd3449c51446b12c87d2, type: 3}
   m_PrefabInstance: {fileID: 776388268}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1129483275
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 214138404}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8172140bb6cc0c04d862b99a5c9ecf02, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HoverHere.RotorBlur.RotorBlurController
 --- !u!114 &1129483276
 MonoBehaviour:
   m_ObjectHideFlags: 0

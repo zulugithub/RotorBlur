@@ -15,7 +15,7 @@ public class XRToggle : MonoBehaviour
     void Update()
     {
         // Legacy Input Manager:
-        bool keyPressed = Input.GetKeyDown(KeyCode.X);
+        bool keyPressed = Input.GetKeyDown(KeyCode.V);
 
         // New Input System:
         // bool keyPressed = Keyboard.current != null && Keyboard.current.xKey.wasPressedThisFrame;
