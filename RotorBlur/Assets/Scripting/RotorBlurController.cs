@@ -31,7 +31,6 @@ namespace HoverHere.RotorBlur
         private static readonly int SampleMatrixInvId = Shader.PropertyToID("_ProjectionMatrix_times_WorldToCameraMatrix_times_ObjectToWorld_inverse");
         private static readonly int SpreadingId = Shader.PropertyToID("_spreading");
         private static readonly int SigmaId = Shader.PropertyToID("_sigma");
-        private static readonly int TexScaleId = Shader.PropertyToID("_texScale");
 
         private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -141,13 +140,12 @@ namespace HoverHere.RotorBlur
         [SerializeField] private float deformationChangeThreshold = 0.01f;
 
         [Header("Rotor Flight Parameters")]
-        [SerializeField] public bool invertRotationDirection = false;
+        public float rotor_rotation_angle_phi = 0f;
         public float rpm = 550f;
         public float flap_A_deg = 0f;
         public float flap_B_deg = 0f;
         public float cone_angle_deg = 0f;
         public float blade_angle_deg = 8f;
-        public float texScale = 1.0f;
         public bool automaticSpreading = false;
 
         [Header("RPM Fade Control")]
@@ -258,7 +256,6 @@ namespace HoverHere.RotorBlur
         private float _lastFlapA = float.NaN;
         private float _lastFlapB = float.NaN;
 
-        private float _rotorPhaseDeg;
         private float _nextDiagLogTime;
         private bool _initialized;
         private bool _useCaptureRenderer;
@@ -1100,20 +1097,13 @@ namespace HoverHere.RotorBlur
             RebuildRenderTextures(_hub, hubTextureSize);
 
             float dt = Time.deltaTime;
-            float rotationDirection = invertRotationDirection ? -1f : 1f;
-            _rotorPhaseDeg = Mathf.Repeat(_rotorPhaseDeg + rpm * rotationDirection * 6f * dt, 360f);
 
             RotorBlurFadeParameters targetParams = GetTargetFadeParameters();
             RotorBlurFadeParameters initialParams = GetInitialFadeParameters();
             EvaluateRpmFadedParameters(targetParams, initialParams, rpm, rpmFadeStart, rpmFadeEnd, out RotorBlurFadeParameters activeParams);
 
-            float activeBladeSpreading = automaticSpreading
-                ? CalculateSpreading(rpm, bladeCount, dt)
-                : activeParams.BladeSpreading;
-
-            float activeHubSpreading = automaticSpreading
-                ? CalculateSpreading(rpm, hubCount, dt)
-                : activeParams.HubSpreading;
+            float activeBladeSpreading = automaticSpreading ? CalculateSpreading(rpm, bladeCount, dt) : activeParams.BladeSpreading;
+            float activeHubSpreading = automaticSpreading ? CalculateSpreading(rpm, hubCount, dt): activeParams.HubSpreading;
 
             DeformBladeBound(cone_angle_deg, blade_angle_deg, flap_A_deg, flap_B_deg, force: false);
             UpdateLowRpmVisibility(activeParams);
@@ -1402,7 +1392,6 @@ namespace HoverHere.RotorBlur
 
             mat.SetFloat(SpreadingId, activeSpreading);
             mat.SetFloat(SigmaId, activeSigma);
-            mat.SetFloat(TexScaleId, texScale);
         }
 
         private void LogProjectionDebug(
@@ -1411,7 +1400,7 @@ namespace HoverHere.RotorBlur
             in RotorBlurFadeParameters activeParams)
         {
             var sb = new StringBuilder();
-            sb.AppendLine($"[{nameof(RotorBlurController)}] ProjDebug (rpm={rpm:F1}, bladeSpread={activeBladeSpreading:F2}, hubSpread={activeHubSpreading:F2}, bladeSigma={activeParams.BladeSigma:F2}, hubSigma={activeParams.HubSigma:F2}, bladeTransp={activeParams.BladeTransparency:F2}, hubTransp={activeParams.HubTransparency:F2}, texScale={texScale:F2}, bypassDepth={bypassDepthTexture}):");
+            sb.AppendLine($"[{nameof(RotorBlurController)}] ProjDebug (rpm={rpm:F1}, bladeSpread={activeBladeSpreading:F2}, hubSpread={activeHubSpreading:F2}, bladeSigma={activeParams.BladeSigma:F2}, hubSigma={activeParams.HubSigma:F2}, bladeTransp={activeParams.BladeTransparency:F2}, hubTransp={activeParams.HubTransparency:F2}, bypassDepth={bypassDepthTexture}):");
             AppendSubSystemProjDebug(sb, _blade, bladeCount, bladeSpreadSamples, activeParams.BladeSpreadDeg);
             AppendSubSystemProjDebug(sb, _hub, hubCount, hubSpreadSamples, activeParams.HubSpreadDeg);
             Debug.Log(sb.ToString().TrimEnd(), this);
@@ -1467,7 +1456,8 @@ namespace HoverHere.RotorBlur
 
             for (int b = 0; b < elements && idx < total; b++)
             {
-                float baseAzimuth = _rotorPhaseDeg + b * stepPerElement;
+                //float baseAzimuth = _rotorPhaseDeg + b * stepPerElement;
+                float baseAzimuth = rotor_rotation_angle_phi + b * stepPerElement;
                 for (int s = 0; s < sampleCount && idx < total; s++)
                 {
                     float frac = sampleCount == 1 ? 0f : (s / (float)(sampleCount - 1)) - 0.5f;

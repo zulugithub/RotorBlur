@@ -36,7 +36,10 @@ public class Control : MonoBehaviour
     [SerializeField] private float sinusMaxRPM = 1000f;
     [SerializeField] private float sinusPeriod = 6f;
 
+
     private float currentRPM;
+    private float mainRotorRotationAnglePhi = 0f;
+    private float tailRotorRotationAnglePhi = 0f;
     private float sinusTime = 0f;
 
     [Header("Sliders")]
@@ -120,9 +123,16 @@ public class Control : MonoBehaviour
 
     private void Update()
     {
+        IntegrateRotorRotation();
+
         ApplyToControllers();
         UpdateLabels();
         RotateLowRpmObjects();
+
+        if (Input.GetKeyDown(KeyCode.R))
+        {
+            Reset_Simulation_States();
+        }
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {
@@ -134,20 +144,27 @@ public class Control : MonoBehaviour
     {
         float rpm = GetCurrentRPM();
 
-        // Mainrotor: Original RPM
+        // Mainrotor
         if (mainrotor != null)
         {
             mainrotor.rpm = rpm;
+            mainrotor.rotor_rotation_angle_phi = mainRotorRotationAnglePhi;
+
             ApplySharedParameters(mainrotor);
         }
 
-        // Tailrotor: Multiplied RPM
+        // Tailrotor
         if (tailrotor != null)
         {
-            tailrotor.rpm = rpm * rpmMultiplier;
+            float tailRPM = rpm * rpmMultiplier;
+
+            tailrotor.rpm = tailRPM;
+            tailrotor.rotor_rotation_angle_phi = tailRotorRotationAnglePhi;
+
             ApplySharedParameters(tailrotor);
         }
     }
+
 
     private void ApplySharedParameters(RotorBlurController rotor)
     {
@@ -222,6 +239,26 @@ public class Control : MonoBehaviour
     }
 
 
+    private void IntegrateRotorRotation()
+    {
+        float mainRPM = currentRPM;
+        float tailRPM = currentRPM * rpmMultiplier;
+
+        // Integrate main rotor phase
+        mainRotorRotationAnglePhi = Mathf.Repeat(
+            mainRotorRotationAnglePhi +
+            mainRPM * 6f * mainRotorRotationDirection * Time.deltaTime,
+            360f
+        );
+
+        // Integrate tail rotor phase
+        tailRotorRotationAnglePhi = Mathf.Repeat(
+            tailRotorRotationAnglePhi +
+            tailRPM * 6f * tailRotorRotationDirection * Time.deltaTime,
+            360f
+        );
+    }
+
     private float GetCurrentRPM()
     {
         // Sinusoidal RPM mode enabled
@@ -247,6 +284,26 @@ public class Control : MonoBehaviour
         }
 
         return currentRPM;
+    }
+
+    private void Reset_Simulation_States()
+    {
+        // Reset rotor phases
+        mainRotorRotationAnglePhi = 0f;
+        tailRotorRotationAnglePhi = 0f;
+
+        // Reset sinusoidal RPM state
+        sinusTime = 0f;
+        currentRPM = 0f;
+
+        // Reset RPM slider
+        if (slider_rpm != null)
+            slider_rpm.value = 0f;
+
+        // Immediately update rotor controllers
+        ApplyToControllers();
+
+        Debug.Log("Simulation states reset.");
     }
 
 }
